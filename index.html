@@ -63,6 +63,44 @@ header.top .gutter{padding-block:12px 10px;display:flex;flex-direction:column;ga
 .tab::after{content:"";width:22px;height:3px;border-radius:3px;background:transparent}
 .tab.on{color:var(--accent);font-weight:700}
 .panel.media{overflow:hidden;display:flex}
+/* calendar */
+.calbar{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.calbar .pagetitle{margin:0;font-size:20px}
+.calbar .nav{border:0;background:none;font-size:26px;line-height:1;padding:4px 8px;color:var(--muted);min-height:40px}
+.calbar .sp{flex:1}
+.calbar .btn-ghost{min-height:32px;padding:4px 12px;font-size:13px}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;background:var(--surface);border-radius:14px;padding:6px 4px;box-shadow:var(--shadow);margin-bottom:12px}
+.mgrid .cw{font-size:12px;color:var(--muted);text-align:center;padding-bottom:4px}
+.mday{border:0;background:none;border-radius:10px;height:40px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:5px;gap:3px;font-family:var(--num);font-weight:600;font-size:15px}
+.mday.out{opacity:.3}
+.mday.now span{color:var(--accent);font-weight:800}
+.mday.on{background:var(--accent-soft)}
+.mday b{display:flex;gap:2px;height:6px}
+.mday b i{width:5px;height:5px;border-radius:50%;display:block}
+.mday b i.td{background:var(--muted)}
+.evlist{display:flex;flex-direction:column;gap:6px;margin:8px 0 16px}
+.evrow{display:flex;align-items:center;gap:10px;border:0;background:var(--surface);border-radius:12px;padding:10px 12px 10px 0;text-align:left;box-shadow:var(--shadow);min-height:48px;overflow:hidden}
+.evrow i{width:4px;align-self:stretch;border-radius:0 3px 3px 0;flex-shrink:0}
+.evrow .evt{font-family:var(--num);font-size:13px;color:var(--muted);min-width:82px;font-weight:600}
+.evrow .evn{flex:1;min-width:0;font-weight:600;display:flex;flex-direction:column}
+.evrow .evn small{font-weight:400;color:var(--muted);font-size:12px}
+.evrow.sm{min-height:34px;padding:5px 10px 5px 0;border-radius:10px;box-shadow:none;background:var(--chip)}
+.evrow.sm .evt{min-width:40px;font-size:12px}
+.evrow.sm .evn{font-size:14px}
+.homeev{display:flex;flex-direction:column;gap:4px;margin:6px 0 8px}
+.primary.sm{min-height:32px;padding:4px 14px;font-size:14px}
+.linkish{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:13px;margin:18px auto 8px;display:block}
+.calcard{background:var(--surface);border-radius:16px;padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.calcard p{margin:0}
+.steps{margin:0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.7}
+.linkbtn{align-self:flex-start;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
+.calform,.evform{display:flex;flex-direction:column;gap:10px}
+.evform .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tgl{display:flex;align-items:center;gap:8px;font-size:15px;min-height:36px}
+.tgl input{width:20px;height:20px}
+.evdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.calchecks{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+
 .panel.media iframe{flex:1;width:100%;height:100%;border:0;background:var(--bg)}
 .tab.on::after{background:var(--accent)}
 .banner{border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--warn-bg);color:var(--warn-ink);font-size:15px}
@@ -324,13 +362,15 @@ header.top .gutter{padding-block:8px 8px;gap:8px}
   </div></header>
   <div class="pager" id="pager">
     <div class="panel" id="p-home" aria-label="首頁"><div class="gutter" id="home"><div class="empty">正在讀取你的清單…</div></div></div>
+    <div class="panel" id="p-cal" aria-label="日曆"><div class="gutter" id="calp"></div></div>
     <div class="panel" id="p-rem" aria-label="固定提醒"><div class="gutter" id="rem"></div></div>
     <div class="panel media" id="p-media" aria-label="自媒體"><iframe id="mediaframe" title="自媒體" src="media.html" loading="lazy"></iframe></div>
   </div>
   <nav class="tabbar" aria-label="頁面">
     <button class="tab on" type="button" data-tab="0">待辦</button>
-    <button class="tab" type="button" data-tab="1">固定提醒</button>
-    <button class="tab" type="button" data-tab="2">自媒體</button>
+    <button class="tab" type="button" data-tab="1">日曆</button>
+    <button class="tab" type="button" data-tab="2">固定提醒</button>
+    <button class="tab" type="button" data-tab="3">自媒體</button>
   </nav>
 </div>
 <div id="sheet-root"></div>
@@ -441,6 +481,7 @@ function renderNow(){
   $("#datelabel").textContent=(d.getMonth()+1)+"/"+d.getDate()+" 週"+WD[d.getDay()];
   paint("home",homeHTML());
   paint("rem",remHTML());
+  paint("calp",calHTMLPage());
   if(S.sheetRender)S.sheetRender();
 }
 /* don't wipe a field the user is typing in; refocus empty add-boxes after a redraw */
@@ -550,7 +591,7 @@ function homeHTML(){
   let h="";
   if(review.length)h+='<div class="banner"><span>昨天有 '+review.length+' 件沒做完</span><button type="button" data-act="review">處理</button></div>';
   h+='<section aria-labelledby="h-today"><div class="sechead"><h2 id="h-today">今天</h2><span class="count">'+td.length+'</span></div>'+
-     questRowHTML()+listHTML(td,"today","今天還沒有事。")+'</section>';
+     homeEventsHTML()+questRowHTML()+listHTML(td,"today","今天還沒有事。")+'</section>';
   h+='<section aria-labelledby="h-tm"><div class="sechead sub"><h2 id="h-tm">明天</h2><span class="count">'+tm.length+'</span></div>'+
      listHTML(tm,"tomorrow","明天的事，明天早上會自動變成今天。")+'</section>';
   h+='<section aria-labelledby="h-wk"><div class="sechead sub"><h2 id="h-wk">這週</h2><span class="count">'+wk.length+'</span></div>'+
@@ -588,7 +629,7 @@ function areasHTML(){
   if(none)h+='<button class="acard dim" type="button" data-act="goarea" data-k="none"><span class="an">還沒選領域</span><span class="ac">'+none+' 件</span></button>';
   return h+'</div>';
 }
-const APPVER="12/08-1";
+const APPVER="12/08-2";
 /* ---------- palettes (配色) ---------- */
 const PALETTES=[
  ["forest","森林夜",1,"#1F2925","#2A3631","#EEF3F0","#A7B5AD","#3A4842","#33403A","#5BD8A0","#2C4A3E","#0F1F18","#FF9F66"],
@@ -705,6 +746,188 @@ function remHTML(){
   return h;
 }
 
+/* ---------- 日曆（iCloud）：透過 Supabase 的 cal 函式讀寫 iPhone 日曆 ---------- */
+const C={status:null,month:null,sel:null,events:[],range:null,loading:false,err:null};
+function calLoadCache(){try{const j=JSON.parse(localStorage.getItem("calcache")||"null");if(j&&j.range){C.events=j.events||[];C.range=j.range}}catch(e){}}
+async function calCall(action,payload){
+  const r=await sb.functions.invoke("cal",{body:Object.assign({action:action},payload||{})});
+  if(r.error){let m=r.error.message||"日曆連線失敗";try{const j=await r.error.context.json();if(j&&j.error)m=j.error}catch(e){}throw new Error(m)}
+  return r.data;
+}
+const calMonthOf=d=>d.slice(0,7);
+function calGrid(month){const [y,m]=month.split("-").map(Number);const first=new Date(y,m-1,1);const start=new Date(y,m-1,1-first.getDay());const s=ymd(start);return{start:s,end:addDays(s,42)}}
+const hm=iso=>{const d=new Date(iso);return pad(d.getHours())+":"+pad(d.getMinutes())};
+function evDays(ev){
+  if(ev.allDay){const out=[];let d=ev.start;let n=0;while(d<=ev.end&&n<60){out.push(d);d=addDays(d,1);n++}return out}
+  const s=ymd(new Date(ev.start)),e=ymd(new Date(new Date(ev.end).getTime()-1));const out=[];let d=s;let n=0;while(d<=e&&n<60){out.push(d);d=addDays(d,1);n++}return out.length?out:[s];
+}
+function dayEvents(d){return C.events.filter(ev=>evDays(ev).indexOf(d)>=0).sort((a,b)=>(a.allDay===b.allDay?(a.start<b.start?-1:1):(a.allDay?-1:1)))}
+async function calLoad(force){
+  if(!C.status||!C.status.connected)return;
+  const g=calGrid(C.month);const key=g.start;
+  if(!force&&C.range===key&&C.fresh)return;
+  C.loading=true;C.err=null;render();
+  try{
+    const from=new Date(parse(g.start)).toISOString(),to=new Date(parse(g.end)).toISOString();
+    const d=await calCall("list",{from:from,to:to});
+    if(calGrid(C.month).start!==key)return; // the month changed while loading
+    C.events=d.events||[];C.range=key;C.fresh=true;
+    try{localStorage.setItem("calcache",JSON.stringify({range:key,events:C.events}))}catch(e){}
+  }catch(e){C.err=e.message}
+  finally{C.loading=false;render()}
+}
+async function calInit(){
+  C.month=calMonthOf(today());C.sel=today();calLoadCache();
+  if(C.range!==calGrid(C.month).start)C.events=[];
+  try{C.status=await calCall("status")}catch(e){C.status=null;C.err=e.message}
+  render();if(C.status&&C.status.connected)calLoad(true);
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&C.status&&C.status.connected){C.fresh=false;calLoad(true)}});
+const writableCals=()=>((C.status&&C.status.calendars)||[]).filter(c=>!c.readonly);
+
+function evRowHTML(ev,compact){
+  const time=ev.allDay?'整天':hm(ev.start)+(compact?'':'–'+hm(ev.end));
+  return '<button type="button" class="evrow'+(compact?' sm':'')+'" data-act="evopen" data-k="'+esc(ev.id)+'"><i style="background:'+esc(ev.color||"var(--accent)")+'"></i><span class="evt">'+esc(time)+'</span><span class="evn">'+esc(ev.title)+(ev.location&&!compact?'<small>'+esc(ev.location)+'</small>':'')+'</span></button>';
+}
+function homeEventsHTML(){
+  if(!C.status||!C.status.connected)return "";
+  const t=today();if(C.range!==calGrid(calMonthOf(t)).start&&C.month!==calMonthOf(t))return "";
+  const evs=dayEvents(t);if(!evs.length)return "";
+  return '<div class="homeev">'+evs.map(ev=>evRowHTML(ev,true)).join("")+'</div>';
+}
+function calConnectHTML(){
+  return '<h1 class="pagetitle">日曆</h1>'+
+   '<div class="calcard"><p><strong>連接 iPhone 日曆（iCloud）</strong></p>'+
+   '<p class="hint">連接後，簡單日曆／iPhone 行事曆裡的行程會出現在這裡，也可以直接新增、修改。</p>'+
+   '<ol class="steps"><li>用 Safari 打開下面的按鈕，登入你的 Apple 帳號。</li><li>點「登入與安全性」→「App 專用密碼」→ 產生一組，名稱打「待辦」。</li><li>把那組 16 個字母的密碼複製，貼到下面。</li></ol>'+
+   '<a class="btn-ghost linkbtn" href="https://account.apple.com/account/manage/section/security" target="_blank" rel="noopener">打開 Apple 帳號設定</a>'+
+   '<form id="calconnect" class="calform" autocomplete="off"><div class="field"><label for="cc-id">Apple ID（你的 iCloud Email）</label><input id="cc-id" type="email" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email"></div>'+
+   '<div class="field"><label for="cc-pw">App 專用密碼</label><input id="cc-pw" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx"></div>'+
+   '<p class="hint" id="cc-msg">密碼會加密存在你的帳號裡，只用來讀寫日曆。隨時可以在 Apple 帳號裡刪掉這組密碼。</p>'+
+   '<button class="primary wide" type="submit">連接日曆</button></form></div>';
+}
+function calHTMLPage(){
+  if(!C.status)return '<h1 class="pagetitle">日曆</h1><div class="empty">'+(C.err?esc(C.err):'正在讀取日曆…')+'</div>';
+  if(!C.status.connected)return calConnectHTML();
+  const [y,m]=C.month.split("-").map(Number);const g=calGrid(C.month);const t=today();
+  let cells="";
+  const rows=Math.ceil((parse(C.month+"-01").getDay()+new Date(y,m,0).getDate())/7);
+  for(let i=0;i<rows*7;i++){
+    const d=addDays(g.start,i);const inM=calMonthOf(d)===C.month;
+    const evs=inM?dayEvents(d):[];const todos=inM?open().filter(x=>x.date===d).length:0;
+    const dots=evs.slice(0,3).map(ev=>'<i style="background:'+esc(ev.color||"var(--accent)")+'"></i>').join("")+(todos?'<i class="td"></i>':'');
+    cells+='<button type="button" class="mday'+(inM?'':' out')+(d===t?' now':'')+(d===C.sel?' on':'')+'" data-act="evday" data-d="'+d+'"><span>'+parse(d).getDate()+'</span><b>'+dots+'</b></button>';
+  }
+  const sel=C.sel;const evs=dayEvents(sel);
+  const todos=open().filter(x=>x.date===sel||(sel===t&&!x.date&&effB(x)==="today")).sort(byOrder);
+  let h='<div class="calbar"><button type="button" class="nav" data-act="evmonth" data-n="-1" aria-label="上個月">‹</button><h1 class="pagetitle">'+y+' 年 '+m+' 月</h1><button type="button" class="nav" data-act="evmonth" data-n="1" aria-label="下個月">›</button>'+
+    '<span class="sp"></span>'+(C.loading?'<span class="hint">同步中…</span>':'')+'<button type="button" class="btn-ghost" data-act="evtoday">今天</button></div>';
+  if(C.err)h+='<div class="banner"><span>'+esc(C.err)+'</span><button type="button" data-act="evreload">重試</button></div>';
+  h+='<div class="mgrid">'+WD.map(w=>'<span class="cw">'+w+'</span>').join("")+cells+'</div>';
+  h+='<div class="sechead"><h2>'+esc(shortDate(sel))+(sel===t?'（今天）':'')+'</h2><button type="button" class="primary sm" data-act="evnew">＋ 行程</button></div>';
+  h+='<div class="evlist">'+(evs.length?evs.map(ev=>evRowHTML(ev,false)).join(""):'<div class="empty">這天沒有行程。</div>')+'</div>';
+  h+='<div class="sechead sub"><h2>待辦</h2><span class="count">'+todos.length+'</span></div>'+
+     '<div class="list">'+(todos.length?todos.map(x=>rowHTML(x,false)).join(""):'<div class="empty">這天沒有排待辦。在待辦裡設日期，就會出現在這裡。</div>')+'</div>';
+  h+='<button type="button" class="linkish" data-act="evsettings">日曆設定</button>';
+  return h;
+}
+function findEv(k){return C.events.find(e=>e.id===k)}
+function evForm(ev,date){
+  const cals=writableCals();const st=C.status||{};
+  const allDay=ev?ev.allDay:false;
+  const d=ev?(ev.allDay?ev.start:ymd(new Date(ev.start))):date;
+  const nowH=new Date();const defStart=pad(Math.min(nowH.getHours()+1,22))+":00";
+  const s=ev&&!ev.allDay?hm(ev.start):defStart;
+  const e=ev&&!ev.allDay?hm(ev.end):pad(Math.min(Number(s.slice(0,2))+1,23))+":"+s.slice(3);
+  return '<form id="evform" class="evform" data-k="'+esc(ev?ev.id:"")+'" autocomplete="off">'+
+    '<div class="field"><label for="ev-title">標題</label><input id="ev-title" type="text" value="'+esc(ev?ev.title:"")+'" placeholder="例如：大安公園上課"></div>'+
+    '<div class="field"><label for="ev-date">日期</label><input id="ev-date" type="date" value="'+esc(d)+'"></div>'+
+    '<label class="tgl"><input id="ev-all" type="checkbox"'+(allDay?' checked':'')+'> 整天</label>'+
+    '<div class="two" id="ev-times"'+(allDay?' hidden':'')+'><div class="field"><label for="ev-s">開始</label><input id="ev-s" type="time" value="'+esc(s)+'"></div><div class="field"><label for="ev-e">結束</label><input id="ev-e" type="time" value="'+esc(e)+'"></div></div>'+
+    (ev?'':'<div class="field"><label for="ev-cal">放在哪個行事曆</label><select id="ev-cal">'+cals.map(c=>'<option value="'+esc(c.url)+'"'+(c.url===st.defaultCal?' selected':'')+'>'+esc(c.name)+'</option>').join("")+'</select></div>')+
+    '<div class="field"><label for="ev-loc">地點</label><input id="ev-loc" type="text" value="'+esc(ev?ev.location:"")+'"></div>'+
+    '<div class="field"><label for="ev-note">備註</label><textarea id="ev-note">'+esc(ev?ev.note:"")+'</textarea></div>'+
+    '<p class="hint" id="ev-msg"></p>'+
+    '<button class="primary wide" type="submit">'+(ev?'儲存':'新增到日曆')+'</button>'+
+    (ev?'<button class="danger" type="button" data-act="evdel" data-k="'+esc(ev.id)+'">刪除這個行程</button>':'')+
+  '</form>';
+}
+function openEvent(k,date){
+  const ev=k?findEv(k):null;if(k&&!ev)return;
+  if(ev&&(ev.recurring||ev.readonly)){
+    openSheet(()=>head(ev.title)+'<p><span class="evdot" style="background:'+esc(ev.color)+'"></span>'+esc(ev.calName||"")+'</p>'+
+      '<p>'+esc(ev.allDay?shortDate(ev.start)+(ev.end!==ev.start?' – '+shortDate(ev.end):'')+' 整天':shortDate(ymd(new Date(ev.start)))+' '+hm(ev.start)+'–'+hm(ev.end))+'</p>'+
+      (ev.location?'<p class="hint">'+esc(ev.location)+'</p>':'')+(ev.note?'<p class="hint" style="white-space:pre-wrap">'+esc(ev.note)+'</p>':'')+
+      '<p class="hint">'+(ev.readonly?'這個行事曆只能看，不能改。':'這是重複的行程，請在 iPhone 的日曆 App 裡修改。')+'</p>');
+    return;
+  }
+  openSheet(()=>head(ev?"編輯行程":"新增行程")+evForm(ev,date||C.sel||today()));
+  setTimeout(()=>{const a=$("#ev-all");if(a)a.addEventListener("change",()=>{$("#ev-times").hidden=a.checked})},0);
+}
+function readEvForm(){
+  const title=$("#ev-title").value.trim(),date=$("#ev-date").value,all=$("#ev-all").checked;
+  if(!title)throw new Error("先寫標題");if(!date)throw new Error("選一個日期");
+  const ev={title:title,allDay:all,location:$("#ev-loc").value.trim(),note:$("#ev-note").value.trim()};
+  if(all){ev.start=date;ev.end=date}
+  else{const s=$("#ev-s").value||"09:00",e=$("#ev-e").value||s;const sd=new Date(date+"T"+s),ed=new Date(date+"T"+e);
+    if(ed<=sd)ed.setTime(sd.getTime()+3600e3);ev.start=sd.toISOString();ev.end=ed.toISOString()}
+  return ev;
+}
+async function submitEvent(form){
+  const msg=$("#ev-msg");let ev;
+  try{ev=readEvForm()}catch(e){msg.textContent=e.message;return}
+  const k=form.dataset.k;const btn=form.querySelector('button[type="submit"]');btn.disabled=true;msg.textContent="儲存中…";
+  try{
+    if(k){const old=findEv(k);await calCall("update",{href:old.href,etag:old.etag,event:ev})}
+    else await calCall("create",{cal:$("#ev-cal")?$("#ev-cal").value:null,event:ev});
+    closeSheet();toast(k?"已更新行程":"已加到日曆");
+    const d=ev.allDay?ev.start:ymd(new Date(ev.start));C.sel=d;C.month=calMonthOf(d);C.fresh=false;calLoad(true);
+  }catch(e){msg.textContent=e.message;btn.disabled=false}
+}
+async function deleteEvent(k){
+  const ev=findEv(k);if(!ev)return;
+  if(!confirmDel(ev))return;
+  try{await calCall("delete",{href:ev.href,etag:ev.etag});closeSheet();toast("已刪除行程");C.events=C.events.filter(e=>e.href!==ev.href);render();C.fresh=false;calLoad(true)}
+  catch(e){const m=$("#ev-msg");if(m)m.textContent=e.message;else toast(e.message)}
+}
+function confirmDel(ev){if(S.delArm===ev.id)return true;S.delArm=ev.id;toast("再按一次「刪除這個行程」確認");setTimeout(()=>{if(S.delArm===ev.id)S.delArm=null},4000);return false}
+function openCalSettings(){
+  const st=C.status;if(!st||!st.connected)return;
+  openSheet(()=>head("日曆設定")+'<p class="hint">已連接：'+esc(st.appleId)+'</p>'+
+    '<p class="flabel">要顯示的行事曆</p><div class="calchecks">'+(st.calendars||[]).map(c=>'<label class="tgl"><input type="checkbox" data-calshow="'+esc(c.url)+'"'+(c.hidden?'':' checked')+'><span class="evdot" style="background:'+esc(c.color)+'"></span>'+esc(c.name)+(c.readonly?'（唯讀）':'')+'</label>').join("")+'</div>'+
+    '<div class="field"><label for="cs-def">新行程預設放在</label><select id="cs-def">'+writableCals().map(c=>'<option value="'+esc(c.url)+'"'+(c.url===st.defaultCal?' selected':'')+'>'+esc(c.name)+'</option>').join("")+'</select></div>'+
+    '<button class="primary wide" type="button" data-act="evsetsave">儲存</button>'+
+    '<button class="btn-ghost" type="button" data-act="evrefreshcals" style="margin-top:8px">重新讀取行事曆清單</button>'+
+    '<button class="danger" type="button" data-act="evdisconnect">中斷連接</button>');
+}
+async function calAction(act,el){
+  if(act==="evday"){C.sel=el.dataset.d;render();return}
+  if(act==="evmonth"){const [y,m]=C.month.split("-").map(Number);const d=new Date(y,m-1+Number(el.dataset.n),1);C.month=ymd(d).slice(0,7);C.sel=calMonthOf(today())===C.month?today():C.month+"-01";C.fresh=false;render();calLoad(true);return}
+  if(act==="evtoday"){C.month=calMonthOf(today());C.sel=today();if(C.range!==calGrid(C.month).start){C.fresh=false;calLoad(true)}render();return}
+  if(act==="evreload"){C.fresh=false;calLoad(true);return}
+  if(act==="evopen"){openEvent(el.dataset.k);return}
+  if(act==="evnew"){openEvent(null,C.sel);return}
+  if(act==="evdel"){deleteEvent(el.dataset.k);return}
+  if(act==="evsettings"){openCalSettings();return}
+  if(act==="gocal"){C.month=calMonthOf(today());C.sel=today();goTab(1);render();return}
+  if(act==="evsetsave"){
+    const hidden=Array.from(document.querySelectorAll("[data-calshow]")).filter(x=>!x.checked).map(x=>x.dataset.calshow);
+    const def=$("#cs-def")?$("#cs-def").value:null;
+    try{await calCall("settings",{hidden:hidden,defaultCal:def});C.status.calendars=C.status.calendars.map(c=>Object.assign({},c,{hidden:hidden.indexOf(c.url)>=0}));if(def)C.status.defaultCal=def;closeSheet();toast("已儲存");C.fresh=false;calLoad(true)}catch(e){toast(e.message)}
+    return;
+  }
+  if(act==="evrefreshcals"){try{const d=await calCall("refreshCalendars");C.status.calendars=d.calendars;closeSheet();openCalSettings();toast("已更新行事曆清單")}catch(e){toast(e.message)}return}
+  if(act==="evdisconnect"){if(S.discArm!==1){S.discArm=1;toast("再按一次「中斷連接」確認");setTimeout(()=>{S.discArm=0},4000);return}
+    try{await calCall("disconnect");C.status={connected:false};C.events=[];try{localStorage.removeItem("calcache")}catch(e){}closeSheet();render();toast("已中斷連接")}catch(e){toast(e.message)}return}
+}
+async function submitConnect(){
+  const id=$("#cc-id").value.trim(),pw=$("#cc-pw").value.trim(),m=$("#cc-msg");
+  if(!id||!pw){m.textContent="Apple ID 和 App 專用密碼都要填。";return}
+  m.textContent="連接中…（約 5 秒）";
+  try{C.status=await calCall("connect",{appleId:id,password:pw});C.err=null;toast("日曆連接好了");render();calLoad(true)}
+  catch(e){m.textContent=e.message}
+}
+
 /* ---------- pager ---------- */
 const pager=$("#pager");
 function setTab(i){document.querySelectorAll(".tab").forEach(t=>{const on=Number(t.dataset.tab)===i;t.classList.toggle("on",on);t.setAttribute("aria-current",on?"page":"false")})}
@@ -816,6 +1039,7 @@ document.addEventListener("click",e=>{
   if(act==="scrim"){if(e.target===el)closeSheet();return}
   if(act==="close"){closeSheet();return}
   if(act==="noop")return;
+  if(/^ev|^gocal$/.test(act)){calAction(act,el);return}
   if(act==="settings"){openSettings();return}
   if(act==="palettes"){openPalettes();return}
   if(act==="palette"){applyPalette(el.dataset.k);S.sheetHTML=null;S.sheetRender&&S.sheetRender();render();setSettings({palette:curPal});return}
@@ -838,7 +1062,7 @@ document.addEventListener("click",e=>{
   if(act==="logout"){sb.auth.signOut().then(()=>location.reload());return}
   if(act==="quest"){qToggle(el.dataset.k);return}
   if(act==="qring"){const r=el.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*220-110,y=(e.clientY-r.top)/r.height*220-110;const dist=Math.hypot(x,y);if(dist<55||dist>118)return;let a=Math.atan2(y,x)*180/Math.PI+90;if(a<0)a+=360;qToggle(QUEST[Math.min(2,Math.floor(a/120))].k);return}
-  if(act==="goquest"){goTab(1);$("#p-rem").scrollTop=0;return}
+  if(act==="goquest"){goTab(2);$("#p-rem").scrollTop=0;return}
   if(act==="qskip"){qSetSkip(true);closeSheet();toast("今天不做，好好休息");return}
   if(act==="qunskip"){qSetSkip(false);return}
   if(act==="toggleedit"){S.editing=!S.editing;const ae=document.activeElement;if(ae&&ae.blur)ae.blur();setTimeout(render,0);return}
@@ -870,6 +1094,8 @@ document.addEventListener("change",e=>{
 document.addEventListener("submit",async e=>{
   e.preventDefault();
   const f=e.target;
+  if(f.id==="evform"){submitEvent(f);return}
+  if(f.id==="calconnect"){submitConnect();return}
   if(f.id==="addform"){const inp=$("#quick");const v=inp.value.trim();if(!v||!db)return;inp.value="";inp.blur();let area=null;const onAreas=false;if(onAreas){if(S.areaKey!==null&&S.areaKey!=="none")area=areas()[Number(S.areaKey)]||null;else if(S.pick)area=S.pick}openNew(v,area);return}
   if(f.dataset.form==="proj"){const inp=$("#np");const v=inp.value.trim();if(!v||!S.mapLine)return;inp.value="";await db.collection("projects").add({lineId:S.mapLine,title:v,goal:"",status:"todo",steps:[],note:"",order:Date.now(),created:Date.now()}).catch(fail);return}
   if(f.dataset.form==="step"){const inp=$("#ns");const v=inp.value.trim();const p=S.mapProj&&S.projects.get(S.mapProj);if(!v||!p)return;inp.value="";updP(S.mapProj,{steps:(p.steps||[]).concat([{id:newSid(),t:v,done:false}])});return}
@@ -1042,6 +1268,7 @@ async function connectDb(){
   try{const pr=document.createElement("div");pr.style.cssText="position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)";document.body.appendChild(pr);const cs=getComputedStyle(pr);
     const app=document.querySelector(".app").getBoundingClientRect();
     db.doc("diag/"+(navigator.standalone?"homescreen":"browser")).set({ver:APPVER,at:new Date().toISOString(),inner:innerHeight,innerW:innerWidth,screen:screen.height,vv:window.visualViewport?visualViewport.height:null,app:app.height,appTop:app.top,sat:cs.paddingTop,sab:cs.paddingBottom,doc:document.documentElement.clientHeight,ua:navigator.userAgent}).catch(()=>{});pr.remove()}catch(e){}
+  calInit();
   db.collection("items").onSnapshot(s=>{S.items=new Map(s.docs.map(d=>[d.id,d.data()]));S.ready.i=true;render();maybeRoll()},err);
   db.doc("meta/settings").onSnapshot(s=>{S.settings=s.exists?s.data():null;if(S.settings&&S.settings.palette&&S.settings.palette!==curPal)applyPalette(S.settings.palette);S.ready.s=true;render();maybeRoll()},err);
   db.collection("lines").onSnapshot(s=>{S.lines=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
