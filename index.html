@@ -69,24 +69,27 @@ header.top .gutter{padding-block:12px 10px;display:flex;flex-direction:column;ga
 .calbar .nav{border:0;background:none;font-size:26px;line-height:1;padding:4px 8px;color:var(--muted);min-height:40px}
 .calbar .sp{flex:1}
 .calbar .btn-ghost{min-height:32px;padding:4px 12px;font-size:13px}
-.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;background:var(--surface);border-radius:14px;padding:6px 4px;box-shadow:var(--shadow);margin-bottom:12px}
-.mgrid .cw{font-size:12px;color:var(--muted);text-align:center;padding-bottom:4px}
-.mday{border:0;background:none;border-radius:10px;height:40px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:5px;gap:3px;font-family:var(--num);font-weight:600;font-size:15px}
-.mday.out{opacity:.3}
-.mday.now span{color:var(--accent);font-weight:800}
-.mday.on{background:var(--accent-soft)}
-.mday b{display:flex;gap:2px;height:6px}
-.mday b i{width:5px;height:5px;border-radius:50%;display:block}
-.mday b i.td{background:var(--muted)}
-.evlist{display:flex;flex-direction:column;gap:6px;margin:8px 0 16px}
-.evrow{display:flex;align-items:center;gap:10px;border:0;background:var(--surface);border-radius:12px;padding:10px 12px 10px 0;text-align:left;box-shadow:var(--shadow);min-height:48px;overflow:hidden}
-.evrow i{width:4px;align-self:stretch;border-radius:0 3px 3px 0;flex-shrink:0}
-.evrow .evt{font-family:var(--num);font-size:13px;color:var(--muted);min-width:82px;font-weight:600}
-.evrow .evn{flex:1;min-width:0;font-weight:600;display:flex;flex-direction:column}
-.evrow .evn small{font-weight:400;color:var(--muted);font-size:12px}
-.evrow.sm{min-height:34px;padding:5px 10px 5px 0;border-radius:10px;box-shadow:none;background:var(--chip)}
-.evrow.sm .evt{min-width:40px;font-size:12px}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin:0 -6px 14px;touch-action:pan-y}
+.mgrid .cw{font-size:12px;color:var(--muted);text-align:center;padding:5px 0;background:var(--surface)}
+.mday{border:0;background:var(--surface);min-height:84px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:3px 2px 4px;gap:2px;min-width:0;text-align:left}
+.mday span{font-family:var(--num);font-weight:600;font-size:13px;text-align:center;line-height:20px;width:22px;height:20px;border-radius:7px;align-self:center}
+.mday.out{background:var(--bg)}
+.mday.out>*{opacity:.35}
+.mday.now span{background:var(--accent);color:var(--accent-ink)}
+.mday.on{box-shadow:inset 0 0 0 2px var(--accent)}
+.mday em{font-style:normal;font-size:10px;line-height:14px;color:#fff;border-radius:4px;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:clip;display:block}
+.mday em.td{background:#24418A}
+.mday em.more{background:none;color:var(--muted);padding:0 2px}
+.evlist{display:flex;flex-direction:column;gap:6px;margin:8px 0 6px}
+.evrow{background:var(--surface);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative}
+.evrow.lifted{z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:none}
+.evb{display:flex;align-items:center;gap:12px;border:0;background:none;width:100%;padding:12px 12px 12px 0;text-align:left;min-height:50px}
+.evrow i{width:5px;align-self:stretch;border-radius:0 3px 3px 0;flex-shrink:0}
+.evrow .evn{flex:1;min-width:0;font-weight:600;font-size:16px}
+.evrow.sm{box-shadow:none;background:var(--chip);border-radius:10px}
+.evrow.sm .evb{min-height:36px;padding:6px 10px 6px 0}
 .evrow.sm .evn{font-size:14px}
+.evhint{font-size:12px;margin-bottom:12px}
 .homeev{display:flex;flex-direction:column;gap:4px;margin:6px 0 8px}
 .primary.sm{min-height:32px;padding:4px 14px;font-size:14px}
 .linkish{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:13px;margin:18px auto 8px;display:block}
@@ -95,7 +98,8 @@ header.top .gutter{padding-block:12px 10px;display:flex;flex-direction:column;ga
 .steps{margin:0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.7}
 .linkbtn{align-self:flex-start;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
 .calform,.evform{display:flex;flex-direction:column;gap:10px}
-.evform .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.evform input{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:12px;font-size:17px;min-height:50px;width:100%}
+.sheet.half{max-height:52%;min-height:0}
 .tgl{display:flex;align-items:center;gap:8px;font-size:15px;min-height:36px}
 .tgl input{width:20px;height:20px}
 .evdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
@@ -384,7 +388,7 @@ const BUCKETS=[["inbox","待分類"],["today","今天"],["tomorrow","明天"],["
 const WD=["日","一","二","三","四","五","六"];
 const WD_ORDER=[1,2,3,4,5,6,0];
 let db=null;
-const S={items:new Map(),settings:null,lines:new Map(),projects:new Map(),quest:new Map(),ready:{i:false,s:false},rolling:false,reviewShown:false,folds:new Set(),pick:null,areaKey:null,draft:null,mapLine:null,mapProj:null};
+const S={calorder:new Map(),items:new Map(),settings:null,lines:new Map(),projects:new Map(),quest:new Map(),ready:{i:false,s:false},rolling:false,reviewShown:false,folds:new Set(),pick:null,areaKey:null,draft:null,mapLine:null,mapProj:null};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -487,6 +491,7 @@ function renderNow(){
 /* don't wipe a field the user is typing in; refocus empty add-boxes after a redraw */
 function paint(id,html){
   if(id==="home"&&S.lpActive){S.dirty=true;return}
+  if(id==="calp"&&typeof EDR!=="undefined"&&EDR&&EDR.active)return;
   const el=$("#"+id);const ae=document.activeElement;
   const inside=ae&&el.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
   if(inside&&(ae.tagName!=="INPUT"||ae.value)){S.dirty=true;return}
@@ -629,7 +634,7 @@ function areasHTML(){
   if(none)h+='<button class="acard dim" type="button" data-act="goarea" data-k="none"><span class="an">還沒選領域</span><span class="ac">'+none+' 件</span></button>';
   return h+'</div>';
 }
-const APPVER="12/08-2";
+const APPVER="12/09-1";
 /* ---------- palettes (配色) ---------- */
 const PALETTES=[
  ["forest","森林夜",1,"#1F2925","#2A3631","#EEF3F0","#A7B5AD","#3A4842","#33403A","#5BD8A0","#2C4A3E","#0F1F18","#FF9F66"],
@@ -746,7 +751,7 @@ function remHTML(){
   return h;
 }
 
-/* ---------- 日曆（iCloud）：透過 Supabase 的 cal 函式讀寫 iPhone 日曆 ---------- */
+/* ---------- 日曆（iCloud）：透過 Supabase 的 cal 函式讀寫 iPhone 日曆。只看日期，不用時間。 ---------- */
 const C={status:null,month:null,sel:null,events:[],range:null,loading:false,err:null};
 function calLoadCache(){try{const j=JSON.parse(localStorage.getItem("calcache")||"null");if(j&&j.range){C.events=j.events||[];C.range=j.range}}catch(e){}}
 async function calCall(action,payload){
@@ -756,21 +761,26 @@ async function calCall(action,payload){
 }
 const calMonthOf=d=>d.slice(0,7);
 function calGrid(month){const [y,m]=month.split("-").map(Number);const first=new Date(y,m-1,1);const start=new Date(y,m-1,1-first.getDay());const s=ymd(start);return{start:s,end:addDays(s,42)}}
-const hm=iso=>{const d=new Date(iso);return pad(d.getHours())+":"+pad(d.getMinutes())};
 function evDays(ev){
   if(ev.allDay){const out=[];let d=ev.start;let n=0;while(d<=ev.end&&n<60){out.push(d);d=addDays(d,1);n++}return out}
   const s=ymd(new Date(ev.start)),e=ymd(new Date(new Date(ev.end).getTime()-1));const out=[];let d=s;let n=0;while(d<=e&&n<60){out.push(d);d=addDays(d,1);n++}return out.length?out:[s];
 }
-function dayEvents(d){return C.events.filter(ev=>evDays(ev).indexOf(d)>=0).sort((a,b)=>(a.allDay===b.allDay?(a.start<b.start?-1:1):(a.allDay?-1:1)))}
+/* order of a day's events is yours: kept in calorder/<date> */
+function dayEvents(d){
+  const list=C.events.filter(ev=>evDays(ev).indexOf(d)>=0);
+  const ord=(S.calorder&&S.calorder.get(d)||{}).ids||[];
+  const pos=ev=>{const i=ord.indexOf(ev.id);return i<0?1e6:i};
+  return list.sort((a,b)=>pos(a)-pos(b)||(a.start<b.start?-1:a.start>b.start?1:0));
+}
+const dayTodos=d=>open().filter(x=>x.date===d).sort(byOrder);
 async function calLoad(force){
   if(!C.status||!C.status.connected)return;
   const g=calGrid(C.month);const key=g.start;
   if(!force&&C.range===key&&C.fresh)return;
   C.loading=true;C.err=null;render();
   try{
-    const from=new Date(parse(g.start)).toISOString(),to=new Date(parse(g.end)).toISOString();
-    const d=await calCall("list",{from:from,to:to});
-    if(calGrid(C.month).start!==key)return; // the month changed while loading
+    const d=await calCall("list",{from:new Date(parse(g.start)).toISOString(),to:new Date(parse(g.end)).toISOString()});
+    if(calGrid(C.month).start!==key)return;
     C.events=d.events||[];C.range=key;C.fresh=true;
     try{localStorage.setItem("calcache",JSON.stringify({range:key,events:C.events}))}catch(e){}
   }catch(e){C.err=e.message}
@@ -786,13 +796,11 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&C.status&
 const writableCals=()=>((C.status&&C.status.calendars)||[]).filter(c=>!c.readonly);
 
 function evRowHTML(ev,compact){
-  const time=ev.allDay?'整天':hm(ev.start)+(compact?'':'–'+hm(ev.end));
-  return '<button type="button" class="evrow'+(compact?' sm':'')+'" data-act="evopen" data-k="'+esc(ev.id)+'"><i style="background:'+esc(ev.color||"var(--accent)")+'"></i><span class="evt">'+esc(time)+'</span><span class="evn">'+esc(ev.title)+(ev.location&&!compact?'<small>'+esc(ev.location)+'</small>':'')+'</span></button>';
+  return '<div class="evrow'+(compact?' sm':'')+'" data-evk="'+esc(ev.id)+'"><button type="button" class="evb" data-act="evopen" data-k="'+esc(ev.id)+'"><i style="background:'+esc(ev.color||"var(--accent)")+'"></i><span class="evn">'+esc(ev.title)+'</span></button></div>';
 }
 function homeEventsHTML(){
   if(!C.status||!C.status.connected)return "";
-  const t=today();if(C.range!==calGrid(calMonthOf(t)).start&&C.month!==calMonthOf(t))return "";
-  const evs=dayEvents(t);if(!evs.length)return "";
+  const t=today();const evs=dayEvents(t);if(!evs.length)return "";
   return '<div class="homeev">'+evs.map(ev=>evRowHTML(ev,true)).join("")+'</div>';
 }
 function calConnectHTML(){
@@ -810,22 +818,23 @@ function calHTMLPage(){
   if(!C.status)return '<h1 class="pagetitle">日曆</h1><div class="empty">'+(C.err?esc(C.err):'正在讀取日曆…')+'</div>';
   if(!C.status.connected)return calConnectHTML();
   const [y,m]=C.month.split("-").map(Number);const g=calGrid(C.month);const t=today();
-  let cells="";
   const rows=Math.ceil((parse(C.month+"-01").getDay()+new Date(y,m,0).getDate())/7);
+  let cells="";
   for(let i=0;i<rows*7;i++){
     const d=addDays(g.start,i);const inM=calMonthOf(d)===C.month;
-    const evs=inM?dayEvents(d):[];const todos=inM?open().filter(x=>x.date===d).length:0;
-    const dots=evs.slice(0,3).map(ev=>'<i style="background:'+esc(ev.color||"var(--accent)")+'"></i>').join("")+(todos?'<i class="td"></i>':'');
-    cells+='<button type="button" class="mday'+(inM?'':' out')+(d===t?' now':'')+(d===C.sel?' on':'')+'" data-act="evday" data-d="'+d+'"><span>'+parse(d).getDate()+'</span><b>'+dots+'</b></button>';
+    const labels=dayEvents(d).map(ev=>'<em style="background:'+esc(ev.color||"var(--accent)")+'">'+esc(ev.title)+'</em>').concat(dayTodos(d).map(x=>'<em class="td">'+esc(x.title)+'</em>'));
+    const shown=labels.slice(0,3).join("")+(labels.length>3?'<em class="more">+'+(labels.length-3)+'</em>':'');
+    cells+='<button type="button" class="mday'+(inM?'':' out')+(d===t?' now':'')+(d===C.sel?' on':'')+'" data-act="evday" data-d="'+d+'"><span>'+parse(d).getDate()+'</span>'+shown+'</button>';
   }
   const sel=C.sel;const evs=dayEvents(sel);
   const todos=open().filter(x=>x.date===sel||(sel===t&&!x.date&&effB(x)==="today")).sort(byOrder);
   let h='<div class="calbar"><button type="button" class="nav" data-act="evmonth" data-n="-1" aria-label="上個月">‹</button><h1 class="pagetitle">'+y+' 年 '+m+' 月</h1><button type="button" class="nav" data-act="evmonth" data-n="1" aria-label="下個月">›</button>'+
     '<span class="sp"></span>'+(C.loading?'<span class="hint">同步中…</span>':'')+'<button type="button" class="btn-ghost" data-act="evtoday">今天</button></div>';
   if(C.err)h+='<div class="banner"><span>'+esc(C.err)+'</span><button type="button" data-act="evreload">重試</button></div>';
-  h+='<div class="mgrid">'+WD.map(w=>'<span class="cw">'+w+'</span>').join("")+cells+'</div>';
+  h+='<div class="mgrid" id="mgrid">'+WD.map(w=>'<span class="cw">'+w+'</span>').join("")+cells+'</div>';
   h+='<div class="sechead"><h2>'+esc(shortDate(sel))+(sel===t?'（今天）':'')+'</h2><button type="button" class="primary sm" data-act="evnew">＋ 行程</button></div>';
-  h+='<div class="evlist">'+(evs.length?evs.map(ev=>evRowHTML(ev,false)).join(""):'<div class="empty">這天沒有行程。</div>')+'</div>';
+  h+='<div class="evlist" id="evlist" data-d="'+sel+'">'+(evs.length?evs.map(ev=>evRowHTML(ev,false)).join(""):'<div class="empty">這天沒有行程。</div>')+'</div>';
+  if(evs.length>1)h+='<p class="hint evhint">長按行程上下拖，可以調整順序。</p>';
   h+='<div class="sechead sub"><h2>待辦</h2><span class="count">'+todos.length+'</span></div>'+
      '<div class="list">'+(todos.length?todos.map(x=>rowHTML(x,false)).join(""):'<div class="empty">這天沒有排待辦。在待辦裡設日期，就會出現在這裡。</div>')+'</div>';
   h+='<button type="button" class="linkish" data-act="evsettings">日曆設定</button>';
@@ -833,76 +842,61 @@ function calHTMLPage(){
 }
 function findEv(k){return C.events.find(e=>e.id===k)}
 function evForm(ev,date){
-  const cals=writableCals();const st=C.status||{};
-  const allDay=ev?ev.allDay:false;
-  const d=ev?(ev.allDay?ev.start:ymd(new Date(ev.start))):date;
-  const nowH=new Date();const defStart=pad(Math.min(nowH.getHours()+1,22))+":00";
-  const s=ev&&!ev.allDay?hm(ev.start):defStart;
-  const e=ev&&!ev.allDay?hm(ev.end):pad(Math.min(Number(s.slice(0,2))+1,23))+":"+s.slice(3);
-  return '<form id="evform" class="evform" data-k="'+esc(ev?ev.id:"")+'" autocomplete="off">'+
-    '<div class="field"><label for="ev-title">標題</label><input id="ev-title" type="text" value="'+esc(ev?ev.title:"")+'" placeholder="例如：大安公園上課"></div>'+
-    '<div class="field"><label for="ev-date">日期</label><input id="ev-date" type="date" value="'+esc(d)+'"></div>'+
-    '<label class="tgl"><input id="ev-all" type="checkbox"'+(allDay?' checked':'')+'> 整天</label>'+
-    '<div class="two" id="ev-times"'+(allDay?' hidden':'')+'><div class="field"><label for="ev-s">開始</label><input id="ev-s" type="time" value="'+esc(s)+'"></div><div class="field"><label for="ev-e">結束</label><input id="ev-e" type="time" value="'+esc(e)+'"></div></div>'+
-    (ev?'':'<div class="field"><label for="ev-cal">放在哪個行事曆</label><select id="ev-cal">'+cals.map(c=>'<option value="'+esc(c.url)+'"'+(c.url===st.defaultCal?' selected':'')+'>'+esc(c.name)+'</option>').join("")+'</select></div>')+
-    '<div class="field"><label for="ev-loc">地點</label><input id="ev-loc" type="text" value="'+esc(ev?ev.location:"")+'"></div>'+
-    '<div class="field"><label for="ev-note">備註</label><textarea id="ev-note">'+esc(ev?ev.note:"")+'</textarea></div>'+
+  return '<form id="evform" class="evform" data-k="'+esc(ev?ev.id:"")+'" data-d="'+esc(date)+'" autocomplete="off">'+
+    '<input id="ev-title" type="text" value="'+esc(ev?ev.title:"")+'" placeholder="例如：19:30 大安上課" enterkeyhint="done">'+
     '<p class="hint" id="ev-msg"></p>'+
-    '<button class="primary wide" type="submit">'+(ev?'儲存':'新增到日曆')+'</button>'+
+    '<button class="primary wide" type="submit">'+(ev?'儲存':'加到 '+esc(shortDate(date)))+'</button>'+
     (ev?'<button class="danger" type="button" data-act="evdel" data-k="'+esc(ev.id)+'">刪除這個行程</button>':'')+
   '</form>';
 }
+function focusTitle(){const i=$("#ev-title");if(i){i.focus();const n=i.value.length;try{i.setSelectionRange(n,n)}catch(e){}}}
 function openEvent(k,date){
   const ev=k?findEv(k):null;if(k&&!ev)return;
   if(ev&&(ev.recurring||ev.readonly)){
     openSheet(()=>head(ev.title)+'<p><span class="evdot" style="background:'+esc(ev.color)+'"></span>'+esc(ev.calName||"")+'</p>'+
-      '<p>'+esc(ev.allDay?shortDate(ev.start)+(ev.end!==ev.start?' – '+shortDate(ev.end):'')+' 整天':shortDate(ymd(new Date(ev.start)))+' '+hm(ev.start)+'–'+hm(ev.end))+'</p>'+
-      (ev.location?'<p class="hint">'+esc(ev.location)+'</p>':'')+(ev.note?'<p class="hint" style="white-space:pre-wrap">'+esc(ev.note)+'</p>':'')+
-      '<p class="hint">'+(ev.readonly?'這個行事曆只能看，不能改。':'這是重複的行程，請在 iPhone 的日曆 App 裡修改。')+'</p>');
+      (ev.note?'<p class="hint" style="white-space:pre-wrap">'+esc(ev.note)+'</p>':'')+
+      '<p class="hint">'+(ev.readonly?'這個行事曆只能看，不能改。':'這是重複的行程，請在簡單日曆或 iPhone 日曆裡修改。')+'</p>',"half");
     return;
   }
-  openSheet(()=>head(ev?"編輯行程":"新增行程")+evForm(ev,date||C.sel||today()));
-  setTimeout(()=>{const a=$("#ev-all");if(a)a.addEventListener("change",()=>{$("#ev-times").hidden=a.checked})},0);
-}
-function readEvForm(){
-  const title=$("#ev-title").value.trim(),date=$("#ev-date").value,all=$("#ev-all").checked;
-  if(!title)throw new Error("先寫標題");if(!date)throw new Error("選一個日期");
-  const ev={title:title,allDay:all,location:$("#ev-loc").value.trim(),note:$("#ev-note").value.trim()};
-  if(all){ev.start=date;ev.end=date}
-  else{const s=$("#ev-s").value||"09:00",e=$("#ev-e").value||s;const sd=new Date(date+"T"+s),ed=new Date(date+"T"+e);
-    if(ed<=sd)ed.setTime(sd.getTime()+3600e3);ev.start=sd.toISOString();ev.end=ed.toISOString()}
-  return ev;
+  const d=ev?(ev.allDay?ev.start:ymd(new Date(ev.start))):(date||C.sel||today());
+  openSheet(()=>head(ev?"編輯行程":"新增行程・"+shortDate(d))+evForm(ev,d),"half");
+  focusTitle();
 }
 async function submitEvent(form){
-  const msg=$("#ev-msg");let ev;
-  try{ev=readEvForm()}catch(e){msg.textContent=e.message;return}
-  const k=form.dataset.k;const btn=form.querySelector('button[type="submit"]');btn.disabled=true;msg.textContent="儲存中…";
+  const msg=$("#ev-msg");const title=$("#ev-title").value.trim();
+  if(!title){msg.textContent="先寫要做什麼";return}
+  const k=form.dataset.k,d=form.dataset.d;const btn=form.querySelector('button[type="submit"]');btn.disabled=true;msg.textContent="儲存中…";
   try{
-    if(k){const old=findEv(k);await calCall("update",{href:old.href,etag:old.etag,event:ev})}
-    else await calCall("create",{cal:$("#ev-cal")?$("#ev-cal").value:null,event:ev});
-    closeSheet();toast(k?"已更新行程":"已加到日曆");
-    const d=ev.allDay?ev.start:ymd(new Date(ev.start));C.sel=d;C.month=calMonthOf(d);C.fresh=false;calLoad(true);
+    if(k){const old=findEv(k);
+      /* only the title changes; keep its date (and any time it already had) */
+      await calCall("update",{href:old.href,etag:old.etag,event:{title:title,allDay:old.allDay,start:old.start,end:old.end,location:old.location,note:old.note}});
+      old.title=title;
+    }else{
+      await calCall("create",{event:{title:title,allDay:true,start:d,end:d}});
+      C.events.push({id:"tmp"+Date.now(),title:title,allDay:true,start:d,end:d,color:(writableCals().find(c=>c.url===C.status.defaultCal)||{}).color});
+    }
+    closeSheet();toast(k?"已更新":"已加到日曆");C.sel=d;C.month=calMonthOf(d);render();C.fresh=false;calLoad(true);
   }catch(e){msg.textContent=e.message;btn.disabled=false}
 }
 async function deleteEvent(k){
   const ev=findEv(k);if(!ev)return;
-  if(!confirmDel(ev))return;
+  if(S.delArm!==ev.id){S.delArm=ev.id;toast("再按一次「刪除這個行程」確認");setTimeout(()=>{if(S.delArm===ev.id)S.delArm=null},4000);return}
   try{await calCall("delete",{href:ev.href,etag:ev.etag});closeSheet();toast("已刪除行程");C.events=C.events.filter(e=>e.href!==ev.href);render();C.fresh=false;calLoad(true)}
   catch(e){const m=$("#ev-msg");if(m)m.textContent=e.message;else toast(e.message)}
 }
-function confirmDel(ev){if(S.delArm===ev.id)return true;S.delArm=ev.id;toast("再按一次「刪除這個行程」確認");setTimeout(()=>{if(S.delArm===ev.id)S.delArm=null},4000);return false}
 function openCalSettings(){
   const st=C.status;if(!st||!st.connected)return;
   openSheet(()=>head("日曆設定")+'<p class="hint">已連接：'+esc(st.appleId)+'</p>'+
     '<p class="flabel">要顯示的行事曆</p><div class="calchecks">'+(st.calendars||[]).map(c=>'<label class="tgl"><input type="checkbox" data-calshow="'+esc(c.url)+'"'+(c.hidden?'':' checked')+'><span class="evdot" style="background:'+esc(c.color)+'"></span>'+esc(c.name)+(c.readonly?'（唯讀）':'')+'</label>').join("")+'</div>'+
-    '<div class="field"><label for="cs-def">新行程預設放在</label><select id="cs-def">'+writableCals().map(c=>'<option value="'+esc(c.url)+'"'+(c.url===st.defaultCal?' selected':'')+'>'+esc(c.name)+'</option>').join("")+'</select></div>'+
+    '<div class="field"><label for="cs-def">新行程放在</label><select id="cs-def">'+writableCals().map(c=>'<option value="'+esc(c.url)+'"'+(c.url===st.defaultCal?' selected':'')+'>'+esc(c.name)+'</option>').join("")+'</select></div>'+
     '<button class="primary wide" type="button" data-act="evsetsave">儲存</button>'+
     '<button class="btn-ghost" type="button" data-act="evrefreshcals" style="margin-top:8px">重新讀取行事曆清單</button>'+
     '<button class="danger" type="button" data-act="evdisconnect">中斷連接</button>');
 }
+function calMoveMonth(n){const [y,m]=C.month.split("-").map(Number);const d=new Date(y,m-1+n,1);C.month=ymd(d).slice(0,7);C.sel=calMonthOf(today())===C.month?today():C.month+"-01";C.fresh=false;render();calLoad(true)}
 async function calAction(act,el){
   if(act==="evday"){C.sel=el.dataset.d;render();return}
-  if(act==="evmonth"){const [y,m]=C.month.split("-").map(Number);const d=new Date(y,m-1+Number(el.dataset.n),1);C.month=ymd(d).slice(0,7);C.sel=calMonthOf(today())===C.month?today():C.month+"-01";C.fresh=false;render();calLoad(true);return}
+  if(act==="evmonth"){calMoveMonth(Number(el.dataset.n));return}
   if(act==="evtoday"){C.month=calMonthOf(today());C.sel=today();if(C.range!==calGrid(C.month).start){C.fresh=false;calLoad(true)}render();return}
   if(act==="evreload"){C.fresh=false;calLoad(true);return}
   if(act==="evopen"){openEvent(el.dataset.k);return}
@@ -927,6 +921,37 @@ async function submitConnect(){
   try{C.status=await calCall("connect",{appleId:id,password:pw});C.err=null;toast("日曆連接好了");render();calLoad(true)}
   catch(e){m.textContent=e.message}
 }
+/* swipe left/right on the month grid = next/previous month (the page itself doesn't slide there) */
+let CSW=null;
+document.addEventListener("touchstart",e=>{const g=e.target.closest&&e.target.closest("#mgrid");if(!g||e.touches.length!==1){CSW=null;return}const t=e.touches[0];CSW={x:t.clientX,y:t.clientY}},{passive:true});
+document.addEventListener("touchend",e=>{if(!CSW)return;const t=e.changedTouches[0];const dx=t.clientX-CSW.x,dy=t.clientY-CSW.y;CSW=null;
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){S.suppressClick=true;setTimeout(()=>{S.suppressClick=false},350);calMoveMonth(dx<0?1:-1)}},{passive:true});
+/* long-press an event row and drag up/down to reorder that day's events */
+let EDR=null;
+document.addEventListener("touchstart",e=>{
+  const row=e.target.closest&&e.target.closest("#evlist .evrow");if(!row||e.touches.length!==1)return;
+  const t=e.touches[0];EDR={row:row,sy:t.clientY,sx:t.clientX,active:false,timer:setTimeout(()=>{if(!EDR)return;EDR.active=true;S.lpActive=true;row.classList.add("lifted");if(navigator.vibrate)navigator.vibrate(12)},350)};
+},{passive:true});
+document.addEventListener("touchmove",e=>{
+  if(!EDR)return;const t=e.touches[0];
+  if(!EDR.active){if(Math.hypot(t.clientX-EDR.sx,t.clientY-EDR.sy)>8){clearTimeout(EDR.timer);EDR=null}return}
+  e.preventDefault();
+  const list=$("#evlist");const rows=Array.from(list.querySelectorAll(".evrow"));
+  EDR.row.style.transform="translateY("+(t.clientY-EDR.sy)+"px)";
+  const others=rows.filter(r=>r!==EDR.row);let before=null;
+  for(const r of others){const b=r.getBoundingClientRect();if(t.clientY<b.top+b.height/2){before=r;break}}
+  const cur=EDR.row.nextElementSibling;
+  if(before!==cur&&before!==EDR.row){const top0=EDR.row.getBoundingClientRect().top;list.insertBefore(EDR.row,before);const top1=EDR.row.getBoundingClientRect().top;EDR.sy+=top1-top0;EDR.row.style.transform="translateY("+(t.clientY-EDR.sy)+"px)"}
+},{passive:false});
+function endEDR(){
+  if(!EDR)return;clearTimeout(EDR.timer);const r=EDR;EDR=null;if(!r.active)return;
+  S.suppressClick=true;setTimeout(()=>{S.suppressClick=false},350);
+  r.row.style.transform="";r.row.classList.remove("lifted");S.lpActive=false;
+  const list=$("#evlist");const d=list.dataset.d;const ids=Array.from(list.querySelectorAll(".evrow")).map(x=>x.dataset.evk);
+  const prev=S.calorder.get(d)||null;S.calorder.set(d,{ids:ids});pushUndo("calorder",d,prev);
+  db.doc("calorder/"+d).set({ids:ids}).catch(fail);render();
+}
+document.addEventListener("touchend",endEDR);document.addEventListener("touchcancel",endEDR);
 
 /* ---------- pager ---------- */
 const pager=$("#pager");
@@ -953,14 +978,14 @@ function calHTML(cur,act,id){
   }
   return h+'</div>';
 }
-function openSheet(build){
+function openSheet(build,cls){
   S.calOpen=false;
   S.sheetRender=()=>{
     const r=$("#sheet-root");const html=build();if(html===null){closeSheet();return}
     const sh=r.querySelector(".sheet");
     if(sh&&S.sheetHTML===html)return;S.sheetHTML=html;
     if(sh){const ae=document.activeElement;const aeId=ae&&sh.contains(ae)?ae.id:null;const st=sh.scrollTop;sh.innerHTML=html;sh.scrollTop=st;if(aeId){const f=document.getElementById(aeId);if(f&&f.focus)f.focus({preventScroll:true})}}
-    else r.innerHTML='<div class="scrim" data-act="scrim"><div class="sheet enter" role="dialog" aria-modal="true">'+html+'</div></div>';
+    else r.innerHTML='<div class="scrim" data-act="scrim"><div class="sheet enter'+(cls?' '+cls:'')+'" role="dialog" aria-modal="true">'+html+'</div></div>';
   };
   $("#sheet-root").innerHTML="";S.sheetHTML=null;S.sheetRender();
 }
@@ -1272,6 +1297,7 @@ async function connectDb(){
   db.collection("items").onSnapshot(s=>{S.items=new Map(s.docs.map(d=>[d.id,d.data()]));S.ready.i=true;render();maybeRoll()},err);
   db.doc("meta/settings").onSnapshot(s=>{S.settings=s.exists?s.data():null;if(S.settings&&S.settings.palette&&S.settings.palette!==curPal)applyPalette(S.settings.palette);S.ready.s=true;render();maybeRoll()},err);
   db.collection("lines").onSnapshot(s=>{S.lines=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
+  db.collection("calorder").onSnapshot(s=>{S.calorder=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
   db.collection("quest").onSnapshot(s=>{S.quest=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
   db.collection("projects").onSnapshot(s=>{S.projects=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
 })();
