@@ -176,6 +176,7 @@ header.top .gutter{padding-block:12px 10px;display:flex;flex-direction:column;ga
 .calchecks{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
 
 .panel.media iframe{flex:1;width:100%;height:100%;border:0;background:var(--bg)}
+html.mediafull #mediaframe{position:fixed;inset:0;width:100vw;height:100%;z-index:70}
 .tab.on::after{background:var(--accent)}
 .banner{border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--warn-bg);color:var(--warn-ink);font-size:15px}
 .banner button{border:0;background:var(--warn-ink);color:var(--warn-bg);border-radius:999px;padding:6px 14px;font-weight:700;flex-shrink:0;min-height:36px}
@@ -707,7 +708,7 @@ function areasHTML(){
   if(none)h+='<button class="acard dim" type="button" data-act="goarea" data-k="none"><span class="an">還沒選領域</span><span class="ac">'+none+' 件</span></button>';
   return h+'</div>';
 }
-const APPVER="12/09-4";
+const APPVER="12/09-5";
 /* ---------- palettes (配色) ---------- */
 const PALETTES=[
  ["forest","森林夜",1,"#1F2925","#2A3631","#EEF3F0","#A7B5AD","#3A4842","#33403A","#5BD8A0","#2C4A3E","#0F1F18","#FF9F66"],
@@ -1130,7 +1131,11 @@ function mapStepDone(bid,sid){const n=mNode(bid);if(!n)return;mUpd(bid,{steps:(n
 
 /* ---------- pager ---------- */
 const pager=$("#pager");
-function setTab(i){document.querySelectorAll(".tab").forEach(t=>{const on=Number(t.dataset.tab)===i;t.classList.toggle("on",on);t.setAttribute("aria-current",on?"page":"false")})}
+function mediaInsets(){const fr=$("#mediaframe");let d;try{d=fr&&fr.contentDocument&&fr.contentDocument.documentElement}catch(e){}if(!d)return;const full=document.documentElement.classList.contains("mediafull");const pr=document.createElement("div");pr.style.cssText="position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";document.body.appendChild(pr);const cs=getComputedStyle(pr);d.style.setProperty("--sat",full?cs.paddingTop:"0px");d.style.setProperty("--sab",full?cs.paddingBottom:"0px");pr.remove()}
+function setMediaFull(on){const h=document.documentElement;if(h.classList.contains("mediafull")===on)return;h.classList.toggle("mediafull",on);mediaInsets()}
+$("#mediaframe").addEventListener("load",mediaInsets);
+window.addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.data.t!=="media-back")return;setMediaFull(false);pager.scrollLeft=0;setTab(0)});
+function setTab(i){setMediaFull(i===3);document.querySelectorAll(".tab").forEach(t=>{const on=Number(t.dataset.tab)===i;t.classList.toggle("on",on);t.setAttribute("aria-current",on?"page":"false")})}
 pager.addEventListener("scroll",()=>{clearTimeout(pager.t);pager.t=setTimeout(()=>setTab(Math.round(pager.scrollLeft/pager.clientWidth)),60)},{passive:true});
 function goTab(i){pager.scrollTo({left:i*pager.clientWidth,behavior:"smooth"});setTab(i)}
 window.addEventListener("resize",()=>{const i=Number(($(".tab.on")||{dataset:{tab:0}}).dataset.tab);pager.scrollLeft=i*pager.clientWidth});
