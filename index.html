@@ -63,6 +63,68 @@ header.top .gutter{padding-block:12px 10px;display:flex;flex-direction:column;ga
 .tab::after{content:"";width:22px;height:3px;border-radius:3px;background:transparent}
 .tab.on{color:var(--accent);font-weight:700}
 .panel.media{overflow:hidden;display:flex}
+
+/* 地圖：賽博霓虹軌道（固定深色，不跟著配色） */
+.panel.mp{background:#0A0014;background-image:radial-gradient(circle at 50% 30%,rgba(255,46,136,.16),transparent 45%),repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px);color:#F5F7FF;--mpf:'Orbitron','Noto Sans TC',system-ui,sans-serif;--mpm:'JetBrains Mono',ui-monospace,monospace}
+.panel.mp .gutter{padding-top:8px}
+.mp-head{display:flex;justify-content:space-between;align-items:center}
+.mp-glitch{font-family:var(--mpf);font-weight:900;font-size:22px;letter-spacing:.12em;color:#F5F7FF;text-shadow:2px 0 #FF2E88,-2px 0 #00F0FF,0 0 14px rgba(0,240,255,.5)}
+.mp-btn{border:1px solid #00F0FF;background:rgba(0,240,255,.08);color:#00F0FF;min-height:44px;padding:0 14px;font-size:12px;font-family:var(--mpf);letter-spacing:.08em;box-shadow:0 0 10px rgba(0,240,255,.3)}
+.mp-btn.sm{min-height:36px;padding:0 12px}
+.mp-btn.wide{width:100%;margin-top:12px}
+.mp-sys{font-family:var(--mpm);font-size:10px;color:#8A83B6;letter-spacing:.12em;margin-top:6px}
+.mp-orbit{position:relative;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)))}
+.mp-orbit svg{position:absolute;left:0;top:0}
+.mp-glow{filter:drop-shadow(0 0 3px currentColor)}
+.mp-core{position:absolute;width:60px;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.mp-core b{font-size:20px;text-shadow:0 0 10px #FF2E88}
+.mp-core small{font-family:var(--mpf);font-size:9px;color:#FF8CC0;letter-spacing:.12em}
+.mp-planet{position:absolute;width:26px;height:26px;border-radius:50%;border:2px solid var(--c);box-shadow:0 0 12px var(--c),inset 0 0 8px var(--c);background:#0A0014;box-sizing:border-box;pointer-events:none}
+.mp-tag{position:absolute;width:132px;border:1px solid var(--c);background:rgba(10,0,20,.85);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));padding:6px 8px;text-align:left;display:flex;flex-direction:column;gap:2px;color:#F5F7FF;min-height:44px}
+.mp-tag span{display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+.mp-tag b{font-size:13px}
+.mp-tag span small{font-family:var(--mpf);font-size:10px;color:var(--c)}
+.mp-tn{font-size:10.5px;color:#BDB6DC;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mp-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.mp-back{border:0;background:none;color:var(--c);font-family:var(--mpf);font-size:13px;letter-spacing:.06em;min-height:44px;padding:0}
+.mp-title small{font-family:var(--mpf);font-size:11px;color:var(--c);letter-spacing:.18em}
+.mp-title h1{margin:2px 0 8px;font-size:28px;font-weight:900;text-shadow:0 0 12px var(--c)}
+.mp-bar{display:block;height:4px;background:rgba(255,255,255,.1);overflow:hidden}
+.mp-bar i{display:block;height:100%;background:var(--c,#00F0FF);box-shadow:0 0 8px var(--c,#00F0FF)}
+.mp-bar.big{height:6px}
+.mp-sec{font-family:var(--mpm);font-size:11px;color:#8A83B6;letter-spacing:.16em;margin:18px 0 8px}
+.mp-notes{display:flex;flex-direction:column;gap:6px}
+.mp-note{display:flex;gap:10px;align-items:flex-start;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);padding:10px 12px;text-align:left;color:#F5F7FF;font-size:15px;line-height:1.45;min-height:44px}
+.mp-note i{width:6px;height:6px;margin-top:8px;flex-shrink:0;box-shadow:0 0 6px currentColor}
+.mp-addnote{border:1px dashed rgba(255,255,255,.25);background:none;color:#BDB6DC;min-height:44px;font-size:14px}
+.mp-cards{display:flex;flex-direction:column;gap:10px}
+.mp-card{border:1px solid var(--c);background:rgba(10,0,20,.75);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:6px;color:#F5F7FF}
+.mp-ch{display:flex;align-items:baseline;gap:8px}
+.mp-ch b{font-size:17px;flex:1;min-width:0}
+.mp-ch small{font-family:var(--mpf);font-size:12px;color:var(--c)}
+.mp-cf{font-size:13px;color:#C9C3E6;line-height:1.4}
+.mp-meta{font-family:var(--mpm);font-size:10px;color:#8A83B6;letter-spacing:.08em}
+.mp-st{font-style:normal;font-size:11px;padding:1px 6px;border:1px solid}
+.mp-st-ok{color:#3BFFB0}.mp-st-stuck{color:#FF5E3A}.mp-st-todo{color:#8A83B6}.mp-st-done{color:#00F0FF}
+.mp-chips{display:flex;gap:6px;flex-wrap:wrap}
+.mp-chip{border:1px solid rgba(255,255,255,.25);background:none;color:#C9C3E6;min-height:38px;padding:0 12px;font-size:13px}
+.mp-chip.on{border-color:#00F0FF;color:#00F0FF;box-shadow:0 0 8px rgba(0,240,255,.4)}
+.mp-desc{width:100%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#F5F7FF;text-align:left;padding:12px;font-size:15px;line-height:1.5;white-space:pre-wrap;min-height:60px}
+.mp-ph{color:#8A83B6}
+.mp-steps{display:flex;flex-direction:column;gap:6px}
+.mp-step{display:flex;align-items:center;gap:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);padding:6px 8px}
+.mp-step.done .mp-stt{color:#8A83B6;text-decoration:line-through}
+.mp-chk{width:28px;height:28px;border:2px solid #00F0FF;background:none;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0}
+.mp-chk svg{width:18px;height:18px;stroke:#00F0FF;stroke-width:3;fill:none}
+.mp-stt{flex:1;border:0;background:none;color:#F5F7FF;text-align:left;font-size:15px;min-height:40px;padding:0}
+.mp-totodo{border:1px solid #FF2E88;background:none;color:#FF8CC0;font-size:12px;min-height:34px;padding:0 8px;flex-shrink:0}
+.mp-intodo{font-size:11px;color:#8A83B6;flex-shrink:0}
+.mp-addstep{display:flex;gap:8px;margin-top:8px}
+.mp-addstep input{flex:1;border:1px solid rgba(0,240,255,.4);background:rgba(0,240,255,.05);color:#F5F7FF;padding:10px 12px;font-size:16px;min-height:44px}
+.mp-addstep button{border:1px solid #00F0FF;background:none;color:#00F0FF;padding:0 16px;min-height:44px}
+.mp-colors{display:flex;gap:8px;flex-wrap:wrap}
+.mp-sw{width:36px;height:36px;border-radius:50%;border:2px solid transparent}
+.mp-sw.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg)}
 /* calendar */
 .calbar{display:flex;align-items:center;gap:6px;margin-bottom:6px}
 .calbar .pagetitle{margin:0;font-size:20px}
@@ -369,12 +431,14 @@ header.top .gutter{padding-block:8px 8px;gap:8px}
     <div class="panel" id="p-cal" aria-label="日曆"><div class="gutter" id="calp"></div></div>
     <div class="panel" id="p-rem" aria-label="固定提醒"><div class="gutter" id="rem"></div></div>
     <div class="panel media" id="p-media" aria-label="自媒體"><iframe id="mediaframe" title="自媒體" src="media.html" loading="lazy"></iframe></div>
+    <div class="panel mp" id="p-map" aria-label="地圖"><div class="gutter" id="mapx"></div></div>
   </div>
   <nav class="tabbar" aria-label="頁面">
     <button class="tab on" type="button" data-tab="0">待辦</button>
     <button class="tab" type="button" data-tab="1">日曆</button>
     <button class="tab" type="button" data-tab="2">固定提醒</button>
     <button class="tab" type="button" data-tab="3">自媒體</button>
+    <button class="tab" type="button" data-tab="4">地圖</button>
   </nav>
 </div>
 <div id="sheet-root"></div>
@@ -388,7 +452,7 @@ const BUCKETS=[["inbox","待分類"],["today","今天"],["tomorrow","明天"],["
 const WD=["日","一","二","三","四","五","六"];
 const WD_ORDER=[1,2,3,4,5,6,0];
 let db=null;
-const S={calorder:new Map(),items:new Map(),settings:null,lines:new Map(),projects:new Map(),quest:new Map(),ready:{i:false,s:false},rolling:false,reviewShown:false,folds:new Set(),pick:null,areaKey:null,draft:null,mapLine:null,mapProj:null};
+const S={map:new Map(),calorder:new Map(),items:new Map(),settings:null,lines:new Map(),projects:new Map(),quest:new Map(),ready:{i:false,s:false},rolling:false,reviewShown:false,folds:new Set(),pick:null,areaKey:null,draft:null,mapLine:null,mapProj:null};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -422,7 +486,7 @@ const BASE=()=>({title:"",bucket:"inbox",area:null,date:null,hard:false,note:"",
 function newItem(data){return db.collection("items").add(Object.assign(BASE(),data)).then(ref=>{if(ref)pushUndo("items",ref.id,null);return ref}).catch(fail)}
 function setSettings(patch){if(!S.settings)return db.doc("meta/settings").set(Object.assign({areas:AREAS_DEFAULT,lastRoll:today(),review:[],weekly:[]},patch)).catch(fail);return db.doc("meta/settings").update(patch).catch(fail)}
 function moveTo(id,bucket){const it=S.items.get(id);if(!it||(it.bucket===bucket&&effB(it)===bucket))return;const p={bucket:bucket};if(it.date&&bucket!=="goal"&&bucketForDate(it.date)!==bucket)p.date=null;upd(id,p)}
-function toggleDone(id){const it=S.items.get(id);if(!it)return;upd(id,{done:true,doneAt:Date.now()});const src=it.src;if(src)setStepDone(src.p,src.s,true)}
+function toggleDone(id){const it=S.items.get(id);if(!it)return;upd(id,{done:true,doneAt:Date.now()});const src=it.src;if(src&&src.m)mapStepDone(src.m,src.s);else if(src)setStepDone(src.p,src.s,true)}
 function remindItem(rule,dateStr){return db.doc("items/r-"+rule.id+"-"+dateStr).set(Object.assign(BASE(),{title:rule.title,bucket:"today",area:rule.area||null,remind:true,order:0}))}
 
 /* ---------- selectors ---------- */
@@ -486,6 +550,7 @@ function renderNow(){
   paint("home",homeHTML());
   paint("rem",remHTML());
   paint("calp",calHTMLPage());
+  paint("mapx",mapPageHTML());
   if(S.sheetRender)S.sheetRender();
 }
 /* don't wipe a field the user is typing in; refocus empty add-boxes after a redraw */
@@ -634,7 +699,7 @@ function areasHTML(){
   if(none)h+='<button class="acard dim" type="button" data-act="goarea" data-k="none"><span class="an">還沒選領域</span><span class="ac">'+none+' 件</span></button>';
   return h+'</div>';
 }
-const APPVER="12/09-2";
+const APPVER="12/09-3";
 /* ---------- palettes (配色) ---------- */
 const PALETTES=[
  ["forest","森林夜",1,"#1F2925","#2A3631","#EEF3F0","#A7B5AD","#3A4842","#33403A","#5BD8A0","#2C4A3E","#0F1F18","#FF9F66"],
@@ -954,6 +1019,114 @@ function endEDR(){
 }
 document.addEventListener("touchend",endEDR);document.addEventListener("touchcancel",endEDR);
 
+/* ---------- 地圖（賽博霓虹軌道）：大區塊 → 小區塊 → 支線，每一層都有「現在做到哪」的話 ---------- */
+const MCOL=["#FF2E88","#00F0FF","#B6FF3B","#FFB800","#9D4BFF","#FF5E3A","#3BFFB0","#5B8CFF"];
+const MSEED=["跑酷協會","自媒體","網站規劃","投資理財","生活規劃","運動規劃","課程規劃"];
+const M={path:[]};
+const mNode=id=>{const v=S.map.get(id);return v?Object.assign({id:id},v):null};
+const mKids=pid=>Array.from(S.map,([id,v])=>Object.assign({id:id},v)).filter(x=>(x.parent||null)===pid).sort(byOrder);
+function mSteps(id){const n=mNode(id);if(!n)return[0,0];if(n.kind==="branch"){const st=n.steps||[];return[st.filter(s=>s.done).length,st.length]}let d=0,t=0;mKids(id).forEach(k=>{const r=mSteps(k.id);d+=r[0];t+=r[1]});return[d,t]}
+const mPct=id=>{const [d,t]=mSteps(id);return t?Math.round(d*100/t):0};
+const mColor=id=>{let n=mNode(id);while(n&&n.parent)n=mNode(n.parent);return(n&&n.color)||MCOL[0]};
+const mUpd=(id,p)=>{pushUndo("map",id,S.map.get(id));return db.doc("map/"+id).update(p).catch(fail)};
+const mNew=(data)=>db.collection("map").add(Object.assign({order:Date.now(),created:Date.now(),notes:[]},data)).then(r=>{if(r)pushUndo("map",r.id,null);return r}).catch(fail);
+function mSeed(){if(S.mapSeeded||!S.ready.m||S.map.size)return;S.mapSeeded=true;MSEED.forEach((n,i)=>db.doc("map/b"+(i+1)).set({kind:"block",parent:null,name:n,color:MCOL[i],order:i+1,notes:[],created:Date.now()}).catch(fail))}
+function mDelete(id){const all=[];const walk=x=>{all.push(x);mKids(x).forEach(k=>walk(k.id))};walk(id);all.forEach(x=>delDoc("map",x,S.map.get(x)))}
+
+function mNotesHTML(n,c){
+  const notes=n.notes||[];
+  return '<div class="mp-notes">'+notes.map((t,i)=>'<button type="button" class="mp-note" data-act="mpnote" data-id="'+esc(n.id)+'" data-i="'+i+'"><i style="background:'+c+'"></i><span>'+esc(t)+'</span></button>').join("")+
+    '<button type="button" class="mp-addnote" data-act="mpnote" data-id="'+esc(n.id)+'" data-i="-1">＋ 一句現在做到哪</button></div>';
+}
+function mCard(k){
+  const c=mColor(k.id),p=mPct(k.id),[d,t]=mSteps(k.id);const first=(k.notes||[])[0]||"";
+  const st=k.kind==="branch"&&k.status?'<em class="mp-st mp-st-'+k.status+'">'+({ok:"順利",stuck:"卡住",todo:"還沒開始",done:"完成"}[k.status]||"")+'</em>':'';
+  return '<button type="button" class="mp-card" data-act="mpgo" data-id="'+esc(k.id)+'" style="--c:'+c+'"><span class="mp-ch"><b>'+esc(k.name)+'</b>'+st+'<small>'+(t?p+'%':'—')+'</small></span>'+
+    (first?'<small class="mp-cf">'+esc(first)+'</small>':'')+'<span class="mp-bar"><i style="width:'+p+'%"></i></span><small class="mp-meta">'+(k.kind==="branch"?(t?d+' / '+t+' 步':'還沒有步驟'):mKids(k.id).length+' 個'+(k.kind==="block"?'小區塊':'支線'))+'</small></button>';
+}
+function mOrbitHTML(){
+  const blocks=mKids(null);const W=Math.min((pager.clientWidth||390),520);const R=Math.min(W/2-56,132);const cx=W/2,cy=R+84;const H=cy+R+96;
+  const [d,t]=blocks.reduce((a,b)=>{const r=mSteps(b.id);return[a[0]+r[0],a[1]+r[1]]},[0,0]);
+  let h='<div class="mp-head"><div class="mp-glitch">LIFE//MAP</div><button type="button" class="mp-btn" data-act="mpadd" data-id="">＋ NODE</button></div>'+
+    '<div class="mp-sys">SYS.ONLINE · '+blocks.length+' ORBITS · '+d+'/'+t+' STEPS</div>';
+  h+='<div class="mp-orbit" style="height:'+H+'px"><svg aria-hidden="true" width="'+W+'" height="'+H+'"><g fill="none"><circle cx="'+cx+'" cy="'+cy+'" r="'+Math.round(R*.56)+'" stroke="#FF2E88" stroke-width="1.2" stroke-dasharray="3 6" class="mp-glow"/><circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" stroke="#00F0FF" stroke-width="1.2" class="mp-glow"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(R+7)+'" stroke="#00F0FF" stroke-width="6" stroke-dasharray="1 9" opacity=".55"/></g>'+
+    '<polygon points="'+[0,1,2,3,4,5].map(i=>{const a=(-90+i*60)*Math.PI/180;return(cx+36*Math.cos(a)).toFixed(1)+","+(cy+36*Math.sin(a)).toFixed(1)}).join(" ")+'" fill="#16001F" stroke="#FF2E88" stroke-width="2" class="mp-glow"/></svg>'+
+    '<div class="mp-core" style="left:'+(cx-30)+'px;top:'+(cy-20)+'px"><b>我</b><small>'+(t?Math.round(d*100/t):0)+'%</small></div>';
+  blocks.forEach((b,i)=>{
+    const a=(-90+i*360/blocks.length)*Math.PI/180;const x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);const c=b.color||MCOL[i%MCOL.length];
+    const lx=Math.max(4,Math.min(W-136,x-66));const ly=Math.sin(a)>-0.6?y+16:y-78;
+    h+='<span class="mp-planet" style="left:'+(x-13)+'px;top:'+(y-13)+'px;--c:'+c+'"></span>'+
+      '<button type="button" class="mp-tag" data-act="mpgo" data-id="'+esc(b.id)+'" style="left:'+lx+'px;top:'+ly+'px;--c:'+c+'"><span><b>'+esc(b.name)+'</b><small>'+mPct(b.id)+'%</small></span><small class="mp-tn">'+esc((b.notes||[])[0]||"點進去寫現在做到哪")+'</small></button>';
+  });
+  return h+'</div>';
+}
+function mBranchHTML(n){
+  const c=mColor(n.id);const st=n.steps||[];
+  let h='<div class="mp-sec">STATUS</div><div class="mp-chips">'+[["ok","順利"],["stuck","卡住"],["todo","還沒開始"],["done","完成"]].map(([k,v])=>'<button type="button" class="mp-chip'+(n.status===k?' on':'')+'" data-act="mpstatus" data-id="'+esc(n.id)+'" data-k="'+k+'">'+v+'</button>').join("")+'</div>';
+  h+='<div class="mp-sec">現況說明</div><button type="button" class="mp-desc" data-act="mpdesc" data-id="'+esc(n.id)+'">'+(n.desc?esc(n.desc):'<span class="mp-ph">點一下寫：卡在哪、下一步是什麼</span>')+'</button>';
+  h+='<div class="mp-sec">STEPS · '+st.filter(s=>s.done).length+'/'+st.length+'</div><div class="mp-steps">'+st.map(s=>{
+    const linked=open().find(x=>x.src&&x.src.m===n.id&&x.src.s===s.id);
+    return '<div class="mp-step'+(s.done?' done':'')+'"><button type="button" class="mp-chk" data-act="mpstep" data-id="'+esc(n.id)+'" data-k="'+esc(s.id)+'" aria-label="完成：'+esc(s.t)+'">'+(s.done?checkSvg:'')+'</button><button type="button" class="mp-stt" data-act="mpstepedit" data-id="'+esc(n.id)+'" data-k="'+esc(s.id)+'">'+esc(s.t)+'</button>'+
+      (s.done?'':(linked?'<small class="mp-intodo">在待辦</small>':'<button type="button" class="mp-totodo" data-act="mptodo" data-id="'+esc(n.id)+'" data-k="'+esc(s.id)+'">丟到待辦</button>'))+'</div>'}).join("")+'</div>'+
+    '<form class="mp-addstep" id="mpstepform" data-id="'+esc(n.id)+'"><input id="mpstepin" type="text" placeholder="加一個步驟" autocomplete="off" enterkeyhint="done"><button type="submit">加入</button></form>';
+  return h;
+}
+function mapPageHTML(){
+  if(!S.ready.m)return '<div class="mp-sys">LOADING…</div>';
+  while(M.path.length&&!mNode(M.path[M.path.length-1]))M.path.pop();
+  if(!M.path.length)return mOrbitHTML();
+  const n=mNode(M.path[M.path.length-1]);const c=mColor(n.id);const [d,t]=mSteps(n.id);
+  const crumbs=['LIFE//MAP'].concat(M.path.slice(0,-1).map(id=>(mNode(id)||{}).name||""));
+  let h='<div class="mp-top" style="--c:'+c+'"><button type="button" class="mp-back" data-act="mpback">‹ '+esc(crumbs[crumbs.length-1])+'</button><button type="button" class="mp-btn sm" data-act="mpedit" data-id="'+esc(n.id)+'">編輯</button></div>'+
+    '<div class="mp-title" style="--c:'+c+'"><small>'+({block:"SECTOR",sub:"NODE",branch:"BRANCH"}[n.kind]||"")+' · '+(t?Math.round(d*100/t)+'%':'0%')+'</small><h1>'+esc(n.name)+'</h1><span class="mp-bar big"><i style="width:'+(t?Math.round(d*100/t):0)+'%"></i></span></div>';
+  h+='<div class="mp-sec">現在做到哪</div>'+mNotesHTML(n,c);
+  if(n.kind==="branch")return h+mBranchHTML(n);
+  const kids=mKids(n.id);const kl=n.kind==="block"?"小區塊":"支線";
+  h+='<div class="mp-sec">'+(n.kind==="block"?"NODES":"BRANCHES")+' · '+kids.length+'</div><div class="mp-cards">'+kids.map(mCard).join("")+'</div>'+
+    '<button type="button" class="mp-btn wide" data-act="mpadd" data-id="'+esc(n.id)+'">＋ 新增'+kl+'</button>';
+  return h;
+}
+function mSheetInput(title,val,placeholder,onSave,extra){
+  S.mpSave=onSave;
+  openSheet(()=>head(title)+'<form id="mpsheet" class="evform" autocomplete="off"><input id="mp-in" type="text" value="'+esc(val||"")+'" placeholder="'+esc(placeholder||"")+'" enterkeyhint="done">'+(extra||"")+'<button class="primary wide" type="submit">儲存</button></form>',"half");
+  const i=$("#mp-in");if(i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}
+}
+function mapAction(act,el){
+  const id=el.dataset.id;
+  if(act==="mpgo"){M.path.push(id);render();$("#p-map").scrollTop=0;return}
+  if(act==="mpback"){M.path.pop();render();$("#p-map").scrollTop=0;return}
+  if(act==="mpadd"){
+    const parent=id||null;const pn=parent?mNode(parent):null;const kind=!pn?"block":(pn.kind==="block"?"sub":"branch");
+    mSheetInput("新增"+({block:"大區塊",sub:"小區塊",branch:"支線"}[kind]),"","名稱",v=>{const data={kind:kind,parent:parent,name:v};if(kind==="block")data.color=MCOL[mKids(null).length%MCOL.length];if(kind==="branch"){data.steps=[];data.status="todo";data.desc=""}mNew(data)});return}
+  if(act==="mpnote"){const n=mNode(id);const i=Number(el.dataset.i);const notes=(n.notes||[]).slice();
+    mSheetInput(i<0?"加一句現在做到哪":"修改這句話",i<0?"":notes[i],"例如：放棄補助函還沒寄出",v=>{if(i<0)notes.push(v);else notes[i]=v;mUpd(id,{notes:notes})},
+      i<0?"":'<button class="danger" type="button" data-act="mpnotedel" data-id="'+esc(id)+'" data-i="'+i+'">刪除這句</button>');return}
+  if(act==="mpnotedel"){const n=mNode(id);const notes=(n.notes||[]).slice();notes.splice(Number(el.dataset.i),1);mUpd(id,{notes:notes});closeSheet();return}
+  if(act==="mpedit"){const n=mNode(id);
+    const colors=n.kind==="block"?'<div class="mp-colors">'+MCOL.map(c=>'<button type="button" class="mp-sw'+(c===n.color?' on':'')+'" data-act="mpcolor" data-id="'+esc(id)+'" data-k="'+c+'" style="background:'+c+'" aria-label="顏色 '+c+'"></button>').join("")+'</div>':'';
+    mSheetInput("編輯",n.name,"名稱",v=>mUpd(id,{name:v}),colors+'<button class="danger" type="button" data-act="mpdel" data-id="'+esc(id)+'">刪除「'+esc(n.name)+'」和底下全部</button>');return}
+  if(act==="mpcolor"){mUpd(id,{color:el.dataset.k});document.querySelectorAll(".mp-sw").forEach(b=>b.classList.toggle("on",b===el));return}
+  if(act==="mpdel"){if(S.mpDelArm!==id){S.mpDelArm=id;toast("再按一次確認刪除（可以按復原）");setTimeout(()=>{if(S.mpDelArm===id)S.mpDelArm=null},4000);return}
+    closeSheet();mDelete(id);M.path=M.path.filter(x=>x!==id);render();toast("已刪除",true);return}
+  if(act==="mpstatus"){mUpd(id,{status:el.dataset.k});return}
+  if(act==="mpdesc"){const n=mNode(id);S.mpSave=null;
+    openSheet(()=>head("現況說明")+'<form id="mpdescform" class="evform" data-id="'+esc(id)+'"><textarea id="mp-desc" rows="5" placeholder="卡在哪、下一步是什麼">'+esc(n.desc||"")+'</textarea><button class="primary wide" type="submit">儲存</button></form>',"half");
+    const ta=$("#mp-desc");if(ta)ta.focus();return}
+  if(act==="mpstep"){const n=mNode(id);mUpd(id,{steps:(n.steps||[]).map(s=>s.id===el.dataset.k?Object.assign({},s,{done:!s.done}):s)});return}
+  if(act==="mpstepedit"){const n=mNode(id);const s=(n.steps||[]).find(x=>x.id===el.dataset.k);if(!s)return;
+    mSheetInput("修改步驟",s.t,"",v=>mUpd(id,{steps:(mNode(id).steps||[]).map(x=>x.id===s.id?Object.assign({},x,{t:v}):x)}),'<button class="danger" type="button" data-act="mpstepdel" data-id="'+esc(id)+'" data-k="'+esc(s.id)+'">刪除這個步驟</button>');return}
+  if(act==="mpstepdel"){const n=mNode(id);mUpd(id,{steps:(n.steps||[]).filter(x=>x.id!==el.dataset.k)});closeSheet();return}
+  if(act==="mptodo"){const n=mNode(id);const s=(n.steps||[]).find(x=>x.id===el.dataset.k);if(!s)return;newItem({title:s.t,bucket:"today",src:{m:id,s:s.id}});toast("已丟到今天的待辦");return}
+}
+function mapSubmit(f){
+  if(f.id==="mpsheet"){const v=$("#mp-in").value.trim();if(!v){toast("先寫內容");return}const fn=S.mpSave;closeSheet();if(fn)fn(v);return true}
+  if(f.id==="mpdescform"){mUpd(f.dataset.id,{desc:$("#mp-desc").value.trim()});closeSheet();return true}
+  if(f.id==="mpstepform"){const inp=$("#mpstepin");const v=inp.value.trim();if(!v)return true;const id=f.dataset.id;const n=mNode(id);inp.value="";
+    mUpd(id,{steps:(n.steps||[]).concat([{id:newSid(),t:v,done:false}])});setTimeout(()=>{const i=$("#mpstepin");if(i)i.focus()},50);return true}
+  return false;
+}
+function mapStepDone(bid,sid){const n=mNode(bid);if(!n)return;mUpd(bid,{steps:(n.steps||[]).map(s=>s.id===sid?Object.assign({},s,{done:true}):s)})}
+
 /* ---------- pager ---------- */
 const pager=$("#pager");
 function setTab(i){document.querySelectorAll(".tab").forEach(t=>{const on=Number(t.dataset.tab)===i;t.classList.toggle("on",on);t.setAttribute("aria-current",on?"page":"false")})}
@@ -1066,6 +1239,7 @@ document.addEventListener("click",e=>{
   if(act==="close"){closeSheet();return}
   if(act==="noop")return;
   if(/^ev|^gocal$/.test(act)){calAction(act,el);return}
+  if(/^mp/.test(act)){mapAction(act,el);return}
   if(act==="settings"){openSettings();return}
   if(act==="palettes"){openPalettes();return}
   if(act==="palette"){applyPalette(el.dataset.k);S.sheetHTML=null;S.sheetRender&&S.sheetRender();render();setSettings({palette:curPal});return}
@@ -1121,6 +1295,7 @@ document.addEventListener("submit",async e=>{
   e.preventDefault();
   const f=e.target;
   if(f.id==="evform"){submitEvent(f);return}
+  if(mapSubmit(f))return;
   if(f.id==="calconnect"){submitConnect();return}
   if(f.id==="addform"){const inp=$("#quick");const v=inp.value.trim();if(!v||!db)return;inp.value="";inp.blur();let area=null;const onAreas=false;if(onAreas){if(S.areaKey!==null&&S.areaKey!=="none")area=areas()[Number(S.areaKey)]||null;else if(S.pick)area=S.pick}openNew(v,area);return}
   if(f.dataset.form==="proj"){const inp=$("#np");const v=inp.value.trim();if(!v||!S.mapLine)return;inp.value="";await db.collection("projects").add({lineId:S.mapLine,title:v,goal:"",status:"todo",steps:[],note:"",order:Date.now(),created:Date.now()}).catch(fail);return}
@@ -1298,6 +1473,7 @@ async function connectDb(){
   db.collection("items").onSnapshot(s=>{S.items=new Map(s.docs.map(d=>[d.id,d.data()]));S.ready.i=true;render();maybeRoll()},err);
   db.doc("meta/settings").onSnapshot(s=>{S.settings=s.exists?s.data():null;if(S.settings&&S.settings.palette&&S.settings.palette!==curPal)applyPalette(S.settings.palette);S.ready.s=true;render();maybeRoll()},err);
   db.collection("lines").onSnapshot(s=>{S.lines=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
+  db.collection("map").onSnapshot(s=>{S.map=new Map(s.docs.map(d=>[d.id,d.data()]));S.ready.m=true;mSeed();render()},err);
   db.collection("calorder").onSnapshot(s=>{S.calorder=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
   db.collection("quest").onSnapshot(s=>{S.quest=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
   db.collection("projects").onSnapshot(s=>{S.projects=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
