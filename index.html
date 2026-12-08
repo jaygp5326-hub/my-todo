@@ -62,6 +62,8 @@ header.top .gutter{padding-block:12px 10px;display:flex;flex-direction:column;ga
 .tab{flex:1;border:0;background:none;min-height:50px;padding-top:6px;font-size:15px;font-weight:500;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .tab::after{content:"";width:22px;height:3px;border-radius:3px;background:transparent}
 .tab.on{color:var(--accent);font-weight:700}
+.panel.media{overflow:hidden;display:flex}
+.panel.media iframe{flex:1;width:100%;height:100%;border:0;background:var(--bg)}
 .tab.on::after{background:var(--accent)}
 .banner{border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--warn-bg);color:var(--warn-ink);font-size:15px}
 .banner button{border:0;background:var(--warn-ink);color:var(--warn-bg);border-radius:999px;padding:6px 14px;font-weight:700;flex-shrink:0;min-height:36px}
@@ -322,15 +324,13 @@ header.top .gutter{padding-block:8px 8px;gap:8px}
   </div></header>
   <div class="pager" id="pager">
     <div class="panel" id="p-home" aria-label="首頁"><div class="gutter" id="home"><div class="empty">正在讀取你的清單…</div></div></div>
-    <div class="panel" id="p-areas" aria-label="領域"><div class="gutter" id="areas"></div></div>
     <div class="panel" id="p-rem" aria-label="固定提醒"><div class="gutter" id="rem"></div></div>
-    <div class="panel" id="p-map" aria-label="專案"><div class="gutter" id="map"></div></div>
+    <div class="panel media" id="p-media" aria-label="自媒體"><iframe id="mediaframe" title="自媒體" src="media.html" loading="lazy"></iframe></div>
   </div>
   <nav class="tabbar" aria-label="頁面">
-    <button class="tab on" type="button" data-tab="0">首頁</button>
-    <button class="tab" type="button" data-tab="1">領域</button>
-    <button class="tab" type="button" data-tab="2">固定提醒</button>
-    <button class="tab" type="button" data-tab="3">專案</button>
+    <button class="tab on" type="button" data-tab="0">待辦</button>
+    <button class="tab" type="button" data-tab="1">固定提醒</button>
+    <button class="tab" type="button" data-tab="2">自媒體</button>
   </nav>
 </div>
 <div id="sheet-root"></div>
@@ -403,7 +403,7 @@ async function maybeRoll(){
   const review=new Set((S.settings.review||[]).filter(id=>{const it=S.items.get(id);return it&&!it.done&&it.bucket==="today"}));
   const writes=[];
   for(const it of open()){
-    if(it.bucket==="today"){if(!it.remind)review.add(it.id);continue}
+    if(it.bucket==="today")continue;
     if(it.bucket==="tomorrow"){writes.push(db.doc("items/"+it.id).update({bucket:"today"}));continue}
     if(it.bucket==="goal")continue;
     /* a dated item moves only on the day its date crosses into a nearer section; after that you can put it anywhere */
@@ -411,10 +411,10 @@ async function maybeRoll(){
   }
   /* fixed reminders: only today's — days you didn't open the page are not replayed */
   {const wd=parse(t).getDay();for(const r of rules()){if(r.weekday===wd&&!S.items.has("r-"+r.id+"-"+t))writes.push(remindItem(r,t))}}
-  try{await Promise.all(writes);await db.doc("meta/settings").update({lastRoll:t,review:Array.from(review)})}catch(e){fail(e)}
+  try{await Promise.all(writes);await db.doc("meta/settings").update({lastRoll:t,review:[]})}catch(e){fail(e)}
   S.rolling=false;
 }
-function pendingReview(){if(!S.settings)return[];return(S.settings.review||[]).map(id=>{const it=S.items.get(id);return it?Object.assign({id},it):null}).filter(it=>it&&!it.done&&it.bucket==="today")}
+function pendingReview(){return[];return(S.settings.review||[]).map(id=>{const it=S.items.get(id);return it?Object.assign({id},it):null}).filter(it=>it&&!it.done&&it.bucket==="today")}
 function maybeReview(){if(S.reviewShown)return;const r=pendingReview();if(r.length&&!$("#sheet-root").firstChild){S.reviewShown=true;openReview()}}
 
 /* ---------- render ---------- */
@@ -440,9 +440,7 @@ function renderNow(){
   const d=new Date();
   $("#datelabel").textContent=(d.getMonth()+1)+"/"+d.getDate()+" 週"+WD[d.getDay()];
   paint("home",homeHTML());
-  paint("areas",areasHTML());
   paint("rem",remHTML());
-  paint("map",mapHTML());
   if(S.sheetRender)S.sheetRender();
 }
 /* don't wipe a field the user is typing in; refocus empty add-boxes after a redraw */
@@ -590,7 +588,7 @@ function areasHTML(){
   if(none)h+='<button class="acard dim" type="button" data-act="goarea" data-k="none"><span class="an">還沒選領域</span><span class="ac">'+none+' 件</span></button>';
   return h+'</div>';
 }
-const APPVER="11/24-8";
+const APPVER="12/08-1";
 /* ---------- palettes (配色) ---------- */
 const PALETTES=[
  ["forest","森林夜",1,"#1F2925","#2A3631","#EEF3F0","#A7B5AD","#3A4842","#33403A","#5BD8A0","#2C4A3E","#0F1F18","#FF9F66"],
@@ -703,7 +701,6 @@ function remHTML(){
   h+='<form class="ruleform" data-form="rule">'+
       '<div class="field"><label for="rf-wd">星期</label><select id="rf-wd">'+WD_ORDER.map(i=>'<option value="'+i+'"'+(i===6?' selected':'')+'>週'+WD[i]+'</option>').join("")+'</select></div>'+
       '<div class="field"><label for="rf-title">要提醒的事</label><input id="rf-title" type="text" placeholder="例如：通知週一上課的學生" autocomplete="off"></div>'+
-      '<div class="field full"><label for="rf-area">領域</label><select id="rf-area">'+areaOpts(null)+'</select></div>'+
       '<button class="primary full" type="submit">新增固定提醒</button></form>';
   return h;
 }
@@ -757,7 +754,6 @@ function openEdit(id){
     '<div class="field"><label for="e-title">事情</label><input id="e-title" type="text" value="'+esc(it.title)+'" data-field="title" data-id="'+esc(id)+'"></div>'+
     '<div class="field"><span class="flabel">放到哪裡</span>'+bucketChips(effB(it),"move",id)+(it.date&&it.bucket!=="goal"?'<p class="hint">有日期的事會依日期自動排；選別區會清掉日期。</p>':'')+'</div>'+
     calHTML(it.date||null,"edate",id)+
-    '<div class="field"><label for="e-area">領域</label><select id="e-area" data-field="area" data-id="'+esc(id)+'">'+areaOpts(it.area)+'</select></div>'+
     '<div class="field"><label for="e-note">備註</label><textarea id="e-note" data-field="note" data-id="'+esc(id)+'">'+esc(it.note||"")+'</textarea></div>'+
     '<button type="button" class="danger" data-act="delete" data-id="'+esc(id)+'">刪除這件事</button>';
   });
@@ -771,7 +767,6 @@ function openNew(title,area){
     '<div class="field"><label for="n-title">事情</label><input id="n-title" type="text" value="'+esc(d.title)+'" data-dfield="title"></div>'+
     '<div class="field"><span class="flabel">放到哪裡</span>'+bucketChips(d.bucket,"dmove")+'</div>'+
     calHTML(d.date||null,"ndate",null)+
-    '<div class="field"><label for="n-area">領域</label><select id="n-area" data-dfield="area">'+areaOpts(d.area)+'</select></div>'+
     '<div class="field"><label for="n-note">備註</label><textarea id="n-note" data-dfield="note">'+esc(d.note)+'</textarea></div>'+
     '<button class="primary wide" type="button" data-act="dsave">加入</button>';
   });
@@ -843,7 +838,7 @@ document.addEventListener("click",e=>{
   if(act==="logout"){sb.auth.signOut().then(()=>location.reload());return}
   if(act==="quest"){qToggle(el.dataset.k);return}
   if(act==="qring"){const r=el.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*220-110,y=(e.clientY-r.top)/r.height*220-110;const dist=Math.hypot(x,y);if(dist<55||dist>118)return;let a=Math.atan2(y,x)*180/Math.PI+90;if(a<0)a+=360;qToggle(QUEST[Math.min(2,Math.floor(a/120))].k);return}
-  if(act==="goquest"){goTab(2);$("#p-rem").scrollTop=0;return}
+  if(act==="goquest"){goTab(1);$("#p-rem").scrollTop=0;return}
   if(act==="qskip"){qSetSkip(true);closeSheet();toast("今天不做，好好休息");return}
   if(act==="qunskip"){qSetSkip(false);return}
   if(act==="toggleedit"){S.editing=!S.editing;const ae=document.activeElement;if(ae&&ae.blur)ae.blur();setTimeout(render,0);return}
@@ -875,10 +870,10 @@ document.addEventListener("change",e=>{
 document.addEventListener("submit",async e=>{
   e.preventDefault();
   const f=e.target;
-  if(f.id==="addform"){const inp=$("#quick");const v=inp.value.trim();if(!v||!db)return;inp.value="";inp.blur();let area=null;const onAreas=Number(($(".tab.on")||{dataset:{tab:0}}).dataset.tab)===1;if(onAreas){if(S.areaKey!==null&&S.areaKey!=="none")area=areas()[Number(S.areaKey)]||null;else if(S.pick)area=S.pick}openNew(v,area);return}
+  if(f.id==="addform"){const inp=$("#quick");const v=inp.value.trim();if(!v||!db)return;inp.value="";inp.blur();let area=null;const onAreas=false;if(onAreas){if(S.areaKey!==null&&S.areaKey!=="none")area=areas()[Number(S.areaKey)]||null;else if(S.pick)area=S.pick}openNew(v,area);return}
   if(f.dataset.form==="proj"){const inp=$("#np");const v=inp.value.trim();if(!v||!S.mapLine)return;inp.value="";await db.collection("projects").add({lineId:S.mapLine,title:v,goal:"",status:"todo",steps:[],note:"",order:Date.now(),created:Date.now()}).catch(fail);return}
   if(f.dataset.form==="step"){const inp=$("#ns");const v=inp.value.trim();const p=S.mapProj&&S.projects.get(S.mapProj);if(!v||!p)return;inp.value="";updP(S.mapProj,{steps:(p.steps||[]).concat([{id:newSid(),t:v,done:false}])});return}
-  if(f.dataset.form==="rule"){const title=$("#rf-title").value.trim();if(!title){toast("先寫要提醒的事");return}const rule={id:"w"+Date.now().toString(36),weekday:Number($("#rf-wd").value),title:title,area:$("#rf-area").value||null};await setSettings({weekly:rules().concat([rule])});const t=today();if(rule.weekday===parse(t).getDay())await remindItem(rule,t).catch(fail);toast("已新增：每週"+WD[rule.weekday]);return}
+  if(f.dataset.form==="rule"){const title=$("#rf-title").value.trim();if(!title){toast("先寫要提醒的事");return}const rule={id:"w"+Date.now().toString(36),weekday:Number($("#rf-wd").value),title:title,area:null};await setSettings({weekly:rules().concat([rule])});const t=today();if(rule.weekday===parse(t).getDay())await remindItem(rule,t).catch(fail);toast("已新增：每週"+WD[rule.weekday]);return}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet-root").firstChild)closeSheet()});
 document.addEventListener("keydown",e=>{const t=e.target;if((e.key==="Enter"||e.key===" ")&&t&&t.getAttribute&&t.getAttribute("data-act")==="quest"&&t.tagName.toLowerCase()==="path"){e.preventDefault();qToggle(t.getAttribute("data-k"))}});
