@@ -596,7 +596,7 @@ function homeHTML(){
   let h="";
   if(review.length)h+='<div class="banner"><span>昨天有 '+review.length+' 件沒做完</span><button type="button" data-act="review">處理</button></div>';
   h+='<section aria-labelledby="h-today"><div class="sechead"><h2 id="h-today">今天</h2><span class="count">'+td.length+'</span></div>'+
-     homeEventsHTML()+questRowHTML()+listHTML(td,"today","今天還沒有事。")+'</section>';
+     questRowHTML()+listHTML(td,"today","今天還沒有事。")+'</section>';
   h+='<section aria-labelledby="h-tm"><div class="sechead sub"><h2 id="h-tm">明天</h2><span class="count">'+tm.length+'</span></div>'+
      listHTML(tm,"tomorrow","明天的事，明天早上會自動變成今天。")+'</section>';
   h+='<section aria-labelledby="h-wk"><div class="sechead sub"><h2 id="h-wk">這週</h2><span class="count">'+wk.length+'</span></div>'+
@@ -634,7 +634,7 @@ function areasHTML(){
   if(none)h+='<button class="acard dim" type="button" data-act="goarea" data-k="none"><span class="an">還沒選領域</span><span class="ac">'+none+' 件</span></button>';
   return h+'</div>';
 }
-const APPVER="12/09-1";
+const APPVER="12/09-2";
 /* ---------- palettes (配色) ---------- */
 const PALETTES=[
  ["forest","森林夜",1,"#1F2925","#2A3631","#EEF3F0","#A7B5AD","#3A4842","#33403A","#5BD8A0","#2C4A3E","#0F1F18","#FF9F66"],
@@ -772,7 +772,8 @@ function dayEvents(d){
   const pos=ev=>{const i=ord.indexOf(ev.id);return i<0?1e6:i};
   return list.sort((a,b)=>pos(a)-pos(b)||(a.start<b.start?-1:a.start>b.start?1:0));
 }
-const dayTodos=d=>open().filter(x=>x.date===d).sort(byOrder);
+function todoDay(x){if(x.date)return x.date;const b=effB(x);if(b==="today")return today();if(b==="tomorrow")return addDays(today(),1);return null}
+const dayTodos=d=>open().filter(x=>todoDay(x)===d).sort(byOrder);
 async function calLoad(force){
   if(!C.status||!C.status.connected)return;
   const g=calGrid(C.month);const key=g.start;
@@ -827,7 +828,7 @@ function calHTMLPage(){
     cells+='<button type="button" class="mday'+(inM?'':' out')+(d===t?' now':'')+(d===C.sel?' on':'')+'" data-act="evday" data-d="'+d+'"><span>'+parse(d).getDate()+'</span>'+shown+'</button>';
   }
   const sel=C.sel;const evs=dayEvents(sel);
-  const todos=open().filter(x=>x.date===sel||(sel===t&&!x.date&&effB(x)==="today")).sort(byOrder);
+  const todos=dayTodos(sel);
   let h='<div class="calbar"><button type="button" class="nav" data-act="evmonth" data-n="-1" aria-label="上個月">‹</button><h1 class="pagetitle">'+y+' 年 '+m+' 月</h1><button type="button" class="nav" data-act="evmonth" data-n="1" aria-label="下個月">›</button>'+
     '<span class="sp"></span>'+(C.loading?'<span class="hint">同步中…</span>':'')+'<button type="button" class="btn-ghost" data-act="evtoday">今天</button></div>';
   if(C.err)h+='<div class="banner"><span>'+esc(C.err)+'</span><button type="button" data-act="evreload">重試</button></div>';
