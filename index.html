@@ -149,6 +149,10 @@ header.top .gutter{padding-block:12px 10px;display:flex;flex-direction:column;ga
 .mday.on{box-shadow:inset 0 0 0 2px var(--accent)}
 .mday em{font-style:normal;font-size:10px;line-height:14px;color:#fff;border-radius:4px;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:clip;display:block}
 .mday em.td{background:#24418A}
+.igrow .igtag{flex:none;font-size:12px;font-weight:700;color:#fff;background:var(--igc);border-radius:6px;padding:1px 6px;margin-right:8px}
+.igrow .check{border-color:var(--igc)}
+.igrow .when.late{color:#e07a7a}
+.list.iglist{margin-bottom:6px}
 .mday em.more{background:none;color:var(--muted);padding:0 2px}
 .evlist{display:flex;flex-direction:column;gap:6px;margin:8px 0 6px}
 .evrow{background:var(--surface);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative}
@@ -666,11 +670,11 @@ function projHTML(pid){
 }
 function mapTop(){$("#p-map").scrollTop=0}
 function homeHTML(){
-  const td=todayList(),tm=bucketList("tomorrow"),wk=bucketList("week"),inbox=bucketList("inbox"),review=pendingReview();
+  const igT=igToday();const td=todayList(),tm=bucketList("tomorrow"),wk=bucketList("week"),inbox=bucketList("inbox"),review=pendingReview();
   let h="";
   if(review.length)h+='<div class="banner"><span>昨天有 '+review.length+' 件沒做完</span><button type="button" data-act="review">處理</button></div>';
-  h+='<section aria-labelledby="h-today"><div class="sechead"><h2 id="h-today">今天</h2><span class="count">'+td.length+'</span></div>'+
-     questRowHTML()+listHTML(td,"today","今天還沒有事。")+'</section>';
+  h+='<section aria-labelledby="h-today"><div class="sechead"><h2 id="h-today">今天</h2><span class="count">'+(td.length+igT.length)+'</span></div>'+
+     questRowHTML()+(igT.length?'<div class="list iglist">'+igT.map(x=>igRowHTML(x,true)).join("")+'</div>':'')+listHTML(td,"today",igT.length?"":"今天還沒有事。")+'</section>';
   h+='<section aria-labelledby="h-tm"><div class="sechead sub"><h2 id="h-tm">明天</h2><span class="count">'+tm.length+'</span></div>'+
      listHTML(tm,"tomorrow","明天的事，明天早上會自動變成今天。")+'</section>';
   h+='<section aria-labelledby="h-wk"><div class="sechead sub"><h2 id="h-wk">這週</h2><span class="count">'+wk.length+'</span></div>'+
@@ -708,7 +712,7 @@ function areasHTML(){
   if(none)h+='<button class="acard dim" type="button" data-act="goarea" data-k="none"><span class="an">還沒選領域</span><span class="ac">'+none+' 件</span></button>';
   return h+'</div>';
 }
-const APPVER="12/09-5";
+const APPVER="12/09-6";
 /* ---------- palettes (配色) ---------- */
 const PALETTES=[
  ["forest","森林夜",1,"#1F2925","#2A3631","#EEF3F0","#A7B5AD","#3A4842","#33403A","#5BD8A0","#2C4A3E","#0F1F18","#FF9F66"],
@@ -889,15 +893,41 @@ function calConnectHTML(){
    '<p class="hint" id="cc-msg">密碼會加密存在你的帳號裡，只用來讀寫日曆。隨時可以在 Apple 帳號裡刪掉這組密碼。</p>'+
    '<button class="primary wide" type="submit">連接日曆</button></form></div>';
 }
+/* ---------- 自媒體排程（資料只存在自媒體頁，這裡只是顯示＋打勾） ---------- */
+const IGT={publish:["上片","#e07a7a"],edit:["剪片","#a98be0"],shoot:["拍攝","#e3c26b"],plan:["企劃","#e79ac0"]};
+function igType(id){const ts=(S.igTypes||[]);const t=ts.find(x=>x.id===id);const d=IGT[id];return{n:t?t.name.replace(/日$/,""):(d?d[0]:"排程"),c:t?t.color:(d?d[1]:"#888")}}
+function igItems(){
+  const out=[];const plans=S.igPlans||new Map();
+  (S.igEvents||new Map()).forEach((e,id)=>{if(!e||!e.date||e.done)return;if(e.type==="publish"&&e.planId)return;const p=e.planId&&plans.get(e.planId);if(p&&p.status==="done")return;
+    const t=igType(e.type);out.push({k:"e:"+id,id:id,kind:"e",date:e.date,planId:e.planId||"",title:(p&&p.title)||e.title||t.n,tn:t.n,c:t.c})});
+  plans.forEach((p,id)=>{if(!p||!p.publishDate||p.status==="done")return;const t=igType("publish");out.push({k:"p:"+id,id:id,kind:"p",date:p.publishDate,planId:id,title:p.title||"影片",tn:t.n,c:t.c})});
+  return out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+}
+const igDay=d=>igItems().filter(x=>x.date===d);
+/* 今天＋沒做完的（最多兩週前） */
+function igToday(){const t=today(),from=addDays(t,-14);return igItems().filter(x=>x.date<=t&&x.date>=from)}
+function igRowHTML(x,showLate){
+  const late=showLate&&x.date<today();
+  return '<div class="row igrow" style="--igc:'+esc(x.c)+'"><button class="check" type="button" data-act="igdone" data-k="'+esc(x.k)+'" aria-label="完成：'+esc(x.tn+" "+x.title)+'">'+checkSvg+'</button>'+
+    '<button class="body" type="button" data-act="igopen" data-p="'+esc(x.planId)+'"><span class="igtag">'+esc(x.tn)+'</span><span class="title">'+esc(x.title)+'</span>'+(late?'<span class="when late">'+esc(shortDate(x.date))+' 沒做完</span>':'')+'</button></div>';
+}
+async function igDone(k){
+  const i=k.indexOf(":"),kind=k.slice(0,i),id=k.slice(i+1);
+  try{
+    if(kind==="e"){await db.doc("ig_events/"+id).update({done:true,updatedAt:new Date().toISOString()});toast("已完成，自媒體頁也會打勾",()=>db.doc("ig_events/"+id).update({done:false}))}
+    else{const p=S.igPlans.get(id);const prev=p&&p.status;await db.doc("ig_plans/"+id).update({status:"done",updatedAt:new Date().toISOString()});toast("已上片，這支片改成「已發布」",()=>db.doc("ig_plans/"+id).update({status:prev||"post"}))}
+  }catch(e){fail(e)}
+}
+function igOpen(pid){const fr=$("#mediaframe");const h=pid?"plan-"+pid:"calendar";if(fr.dataset.ok){try{fr.contentWindow.location.hash=h}catch(e){}}else fr.src="media.html#"+h;goTab(3)}
+
 function calHTMLPage(){
-  if(!C.status)return '<h1 class="pagetitle">日曆</h1><div class="empty">'+(C.err?esc(C.err):'正在讀取日曆…')+'</div>';
-  if(!C.status.connected)return calConnectHTML();
+  const conn=!!(C.status&&C.status.connected);
   const [y,m]=C.month.split("-").map(Number);const g=calGrid(C.month);const t=today();
   const rows=Math.ceil((parse(C.month+"-01").getDay()+new Date(y,m,0).getDate())/7);
   let cells="";
   for(let i=0;i<rows*7;i++){
     const d=addDays(g.start,i);const inM=calMonthOf(d)===C.month;
-    const labels=dayEvents(d).map(ev=>'<em style="background:'+esc(ev.color||"var(--accent)")+'">'+esc(ev.title)+'</em>').concat(dayTodos(d).map(x=>'<em class="td">'+esc(x.title)+'</em>'));
+    const labels=dayEvents(d).map(ev=>'<em style="background:'+esc(ev.color||"var(--accent)")+'">'+esc(ev.title)+'</em>').concat(igDay(d).map(x=>'<em style="background:'+esc(x.c)+'">'+esc(x.tn+" "+x.title)+'</em>')).concat(dayTodos(d).map(x=>'<em class="td">'+esc(x.title)+'</em>'));
     const shown=labels.slice(0,3).join("")+(labels.length>3?'<em class="more">+'+(labels.length-3)+'</em>':'');
     cells+='<button type="button" class="mday'+(inM?'':' out')+(d===t?' now':'')+(d===C.sel?' on':'')+'" data-act="evday" data-d="'+d+'"><span>'+parse(d).getDate()+'</span>'+shown+'</button>';
   }
@@ -906,9 +936,12 @@ function calHTMLPage(){
   let h='<div class="calbar"><button type="button" class="nav" data-act="evmonth" data-n="-1" aria-label="上個月">‹</button><h1 class="pagetitle">'+y+' 年 '+m+' 月</h1><button type="button" class="nav" data-act="evmonth" data-n="1" aria-label="下個月">›</button>'+
     '<span class="sp"></span>'+(C.loading?'<span class="hint">同步中…</span>':'')+'<button type="button" class="btn-ghost" data-act="evtoday">今天</button></div>';
   if(C.err)h+='<div class="banner"><span>'+esc(C.err)+'</span><button type="button" data-act="evreload">重試</button></div>';
+  else if(C.status&&!conn)h+='<div class="banner"><span>還沒連接 iPhone 日曆</span><button type="button" data-act="evconnect">連接</button></div>';
   h+='<div class="mgrid" id="mgrid">'+WD.map(w=>'<span class="cw">'+w+'</span>').join("")+cells+'</div>';
   h+='<div class="sechead"><h2>'+esc(shortDate(sel))+(sel===t?'（今天）':'')+'</h2><button type="button" class="primary sm" data-act="evnew">＋ 行程</button></div>';
-  h+='<div class="evlist" id="evlist" data-d="'+sel+'">'+(evs.length?evs.map(ev=>evRowHTML(ev,false)).join(""):'<div class="empty">這天沒有行程。</div>')+'</div>';
+  const igs=igDay(sel);
+  h+='<div class="evlist" id="evlist" data-d="'+sel+'">'+(evs.length?evs.map(ev=>evRowHTML(ev,false)).join(""):(igs.length?'':'<div class="empty">這天沒有行程。</div>'))+'</div>';
+  if(igs.length)h+='<div class="sechead sub"><h2>自媒體</h2><span class="count">'+igs.length+'</span></div><div class="list">'+igs.map(x=>igRowHTML(x,false)).join("")+'</div>';
   if(evs.length>1)h+='<p class="hint evhint">長按行程上下拖，可以調整順序。</p>';
   h+='<div class="sechead sub"><h2>待辦</h2><span class="count">'+todos.length+'</span></div>'+
      '<div class="list">'+(todos.length?todos.map(x=>rowHTML(x,false)).join(""):'<div class="empty">這天沒有排待辦。在待辦裡設日期，就會出現在這裡。</div>')+'</div>';
@@ -975,7 +1008,8 @@ async function calAction(act,el){
   if(act==="evtoday"){C.month=calMonthOf(today());C.sel=today();if(C.range!==calGrid(C.month).start){C.fresh=false;calLoad(true)}render();return}
   if(act==="evreload"){C.fresh=false;calLoad(true);return}
   if(act==="evopen"){openEvent(el.dataset.k);return}
-  if(act==="evnew"){openEvent(null,C.sel);return}
+  if(act==="evnew"){if(!(C.status&&C.status.connected)){openSheet(()=>head("連接 iPhone 日曆")+calConnectHTML().replace('<h1 class="pagetitle">日曆</h1>',''));return}openEvent(null,C.sel);return}
+  if(act==="evconnect"){openSheet(()=>head("連接 iPhone 日曆")+calConnectHTML().replace('<h1 class="pagetitle">日曆</h1>',''));return}
   if(act==="evdel"){deleteEvent(el.dataset.k);return}
   if(act==="evsettings"){openCalSettings();return}
   if(act==="gocal"){C.month=calMonthOf(today());C.sel=today();goTab(1);render();return}
@@ -993,7 +1027,7 @@ async function submitConnect(){
   const id=$("#cc-id").value.trim(),pw=$("#cc-pw").value.trim(),m=$("#cc-msg");
   if(!id||!pw){m.textContent="Apple ID 和 App 專用密碼都要填。";return}
   m.textContent="連接中…（約 5 秒）";
-  try{C.status=await calCall("connect",{appleId:id,password:pw});C.err=null;toast("日曆連接好了");render();calLoad(true)}
+  try{C.status=await calCall("connect",{appleId:id,password:pw});C.err=null;if($(".sheet"))closeSheet();toast("日曆連接好了");render();calLoad(true)}
   catch(e){m.textContent=e.message}
 }
 /* long-press an event row and drag up/down to reorder that day's events */
@@ -1133,7 +1167,7 @@ function mapStepDone(bid,sid){const n=mNode(bid);if(!n)return;mUpd(bid,{steps:(n
 const pager=$("#pager");
 function mediaInsets(){const fr=$("#mediaframe");let d;try{d=fr&&fr.contentDocument&&fr.contentDocument.documentElement}catch(e){}if(!d)return;const full=document.documentElement.classList.contains("mediafull");const pr=document.createElement("div");pr.style.cssText="position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";document.body.appendChild(pr);const cs=getComputedStyle(pr);d.style.setProperty("--sat",full?cs.paddingTop:"0px");d.style.setProperty("--sab",full?cs.paddingBottom:"0px");pr.remove()}
 function setMediaFull(on){const h=document.documentElement;if(h.classList.contains("mediafull")===on)return;h.classList.toggle("mediafull",on);mediaInsets()}
-$("#mediaframe").addEventListener("load",mediaInsets);
+$("#mediaframe").addEventListener("load",function(){this.dataset.ok=1;mediaInsets()});
 window.addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.data.t!=="media-back")return;setMediaFull(false);pager.scrollLeft=0;setTab(0)});
 function setTab(i){setMediaFull(i===3);document.querySelectorAll(".tab").forEach(t=>{const on=Number(t.dataset.tab)===i;t.classList.toggle("on",on);t.setAttribute("aria-current",on?"page":"false")})}
 pager.addEventListener("scroll",()=>{clearTimeout(pager.t);pager.t=setTimeout(()=>setTab(Math.round(pager.scrollLeft/pager.clientWidth)),60)},{passive:true});
@@ -1276,6 +1310,8 @@ document.addEventListener("click",e=>{
   if(act==="edate"){S.calOpen=false;const it=S.items.get(id);const d=el.dataset.d||null;const p={date:d};if(d&&it&&it.bucket!=="goal")p.bucket=bucketForDate(d);upd(id,p);S.sheetRender&&S.sheetRender();return}
   if(act==="ndate"){syncDraft();const d=el.dataset.d||null;S.draft.date=d;if(d&&S.draft.bucket!=="goal")S.draft.bucket=bucketForDate(d);S.calOpen=false;S.sheetRender();return}
   if(act==="done"){toggleDone(id);return}
+  if(act==="igdone"){igDone(el.dataset.k);return}
+  if(act==="igopen"){igOpen(el.dataset.p);return}
   if(act==="edit"){openEdit(id);return}
   if(act==="move"){moveTo(id,el.dataset.b);return}
   if(act==="dmove"){syncDraft();const b=el.dataset.b;S.draft.bucket=b;if(S.draft.date&&b!=="goal"&&bucketForDate(S.draft.date)!==b)S.draft.date=null;S.sheetRender();return}
@@ -1480,6 +1516,9 @@ async function connectDb(){
   db.doc("meta/settings").onSnapshot(s=>{S.settings=s.exists?s.data():null;if(S.settings&&S.settings.palette&&S.settings.palette!==curPal)applyPalette(S.settings.palette);S.ready.s=true;render();maybeRoll()},err);
   db.collection("lines").onSnapshot(s=>{S.lines=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
   db.collection("map").onSnapshot(s=>{S.map=new Map(s.docs.map(d=>[d.id,d.data()]));S.ready.m=true;mSeed();render()},err);
+  db.collection("ig_plans").onSnapshot(s=>{S.igPlans=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
+  db.collection("ig_events").onSnapshot(s=>{S.igEvents=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
+  db.doc("ig_settings/eventTypes").onSnapshot(s=>{S.igTypes=s.exists&&s.data().types||[];render()},err);
   db.collection("calorder").onSnapshot(s=>{S.calorder=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
   db.collection("quest").onSnapshot(s=>{S.quest=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
   db.collection("projects").onSnapshot(s=>{S.projects=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
