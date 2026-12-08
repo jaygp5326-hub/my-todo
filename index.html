@@ -72,7 +72,7 @@ header.top .gutter{padding-block:12px 10px;display:flex;flex-direction:column;ga
 .mp-btn{border:1px solid #00F0FF;background:rgba(0,240,255,.08);color:#00F0FF;min-height:44px;padding:0 14px;font-size:12px;font-family:var(--mpf);letter-spacing:.08em;box-shadow:0 0 10px rgba(0,240,255,.3)}
 .mp-btn.sm{min-height:36px;padding:0 12px}
 .mp-btn.wide{width:100%;margin-top:12px}
-.mp-sys{font-family:var(--mpm);font-size:10px;color:#8A83B6;letter-spacing:.12em;margin-top:6px}
+.mp-sys{font-family:var(--mpm);font-size:10px;color:#8A83B6;letter-spacing:.12em;margin-top:2px}
 .mp-orbit{position:relative;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)))}
 .mp-orbit svg{position:absolute;left:0;top:0}
 .mp-glow{filter:drop-shadow(0 0 3px currentColor)}
@@ -85,6 +85,14 @@ header.top .gutter{padding-block:12px 10px;display:flex;flex-direction:column;ga
 .mp-tag b{font-size:13px}
 .mp-tag span small{font-family:var(--mpf);font-size:10px;color:var(--c)}
 .mp-tn{font-size:10.5px;color:#BDB6DC;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.mp-tile{border:1px solid var(--c);background:rgba(10,0,20,.78);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));padding:12px;text-align:left;display:flex;flex-direction:column;gap:7px;color:#F5F7FF;min-height:112px;box-shadow:inset 0 0 18px rgba(0,0,0,.4)}
+.mp-th{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.mp-th b{font-size:16px;text-shadow:0 0 8px var(--c)}
+.mp-th small{font-family:var(--mpf);font-size:12px;color:var(--c)}
+.mp-tile .mp-tn{font-size:12px;color:#CFC9EA;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mp-tile .mp-tn.dim{color:#8A83B6}
+.mp-tile .mp-meta{margin-top:auto}
 .mp-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .mp-back{border:0;background:none;color:var(--c);font-family:var(--mpf);font-size:13px;letter-spacing:.06em;min-height:44px;padding:0}
 .mp-title small{font-family:var(--mpf);font-size:11px;color:var(--c);letter-spacing:.18em}
@@ -131,7 +139,7 @@ header.top .gutter{padding-block:12px 10px;display:flex;flex-direction:column;ga
 .calbar .nav{border:0;background:none;font-size:26px;line-height:1;padding:4px 8px;color:var(--muted);min-height:40px}
 .calbar .sp{flex:1}
 .calbar .btn-ghost{min-height:32px;padding:4px 12px;font-size:13px}
-.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin:0 -6px 14px;touch-action:pan-y}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin:0 -6px 14px}
 .mgrid .cw{font-size:12px;color:var(--muted);text-align:center;padding:5px 0;background:var(--surface)}
 .mday{border:0;background:var(--surface);min-height:84px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:3px 2px 4px;gap:2px;min-width:0;text-align:left}
 .mday span{font-family:var(--num);font-weight:600;font-size:13px;text-align:center;line-height:20px;width:22px;height:20px;border-radius:7px;align-self:center}
@@ -699,7 +707,7 @@ function areasHTML(){
   if(none)h+='<button class="acard dim" type="button" data-act="goarea" data-k="none"><span class="an">還沒選領域</span><span class="ac">'+none+' 件</span></button>';
   return h+'</div>';
 }
-const APPVER="12/09-3";
+const APPVER="12/09-4";
 /* ---------- palettes (配色) ---------- */
 const PALETTES=[
  ["forest","森林夜",1,"#1F2925","#2A3631","#EEF3F0","#A7B5AD","#3A4842","#33403A","#5BD8A0","#2C4A3E","#0F1F18","#FF9F66"],
@@ -987,11 +995,6 @@ async function submitConnect(){
   try{C.status=await calCall("connect",{appleId:id,password:pw});C.err=null;toast("日曆連接好了");render();calLoad(true)}
   catch(e){m.textContent=e.message}
 }
-/* swipe left/right on the month grid = next/previous month (the page itself doesn't slide there) */
-let CSW=null;
-document.addEventListener("touchstart",e=>{const g=e.target.closest&&e.target.closest("#mgrid");if(!g||e.touches.length!==1){CSW=null;return}const t=e.touches[0];CSW={x:t.clientX,y:t.clientY}},{passive:true});
-document.addEventListener("touchend",e=>{if(!CSW)return;const t=e.changedTouches[0];const dx=t.clientX-CSW.x,dy=t.clientY-CSW.y;CSW=null;
-  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){S.suppressClick=true;setTimeout(()=>{S.suppressClick=false},350);calMoveMonth(dx<0?1:-1)}},{passive:true});
 /* long-press an event row and drag up/down to reorder that day's events */
 let EDR=null;
 document.addEventListener("touchstart",e=>{
@@ -1045,18 +1048,16 @@ function mCard(k){
     (first?'<small class="mp-cf">'+esc(first)+'</small>':'')+'<span class="mp-bar"><i style="width:'+p+'%"></i></span><small class="mp-meta">'+(k.kind==="branch"?(t?d+' / '+t+' 步':'還沒有步驟'):mKids(k.id).length+' 個'+(k.kind==="block"?'小區塊':'支線'))+'</small></button>';
 }
 function mOrbitHTML(){
-  const blocks=mKids(null);const W=Math.min((pager.clientWidth||390),520);const R=Math.min(W/2-56,132);const cx=W/2,cy=R+84;const H=cy+R+96;
+  const blocks=mKids(null);
   const [d,t]=blocks.reduce((a,b)=>{const r=mSteps(b.id);return[a[0]+r[0],a[1]+r[1]]},[0,0]);
-  let h='<div class="mp-head"><div class="mp-glitch">LIFE//MAP</div><button type="button" class="mp-btn" data-act="mpadd" data-id="">＋ NODE</button></div>'+
-    '<div class="mp-sys">SYS.ONLINE · '+blocks.length+' ORBITS · '+d+'/'+t+' STEPS</div>';
-  h+='<div class="mp-orbit" style="height:'+H+'px"><svg aria-hidden="true" width="'+W+'" height="'+H+'"><g fill="none"><circle cx="'+cx+'" cy="'+cy+'" r="'+Math.round(R*.56)+'" stroke="#FF2E88" stroke-width="1.2" stroke-dasharray="3 6" class="mp-glow"/><circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" stroke="#00F0FF" stroke-width="1.2" class="mp-glow"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(R+7)+'" stroke="#00F0FF" stroke-width="6" stroke-dasharray="1 9" opacity=".55"/></g>'+
-    '<polygon points="'+[0,1,2,3,4,5].map(i=>{const a=(-90+i*60)*Math.PI/180;return(cx+36*Math.cos(a)).toFixed(1)+","+(cy+36*Math.sin(a)).toFixed(1)}).join(" ")+'" fill="#16001F" stroke="#FF2E88" stroke-width="2" class="mp-glow"/></svg>'+
-    '<div class="mp-core" style="left:'+(cx-30)+'px;top:'+(cy-20)+'px"><b>我</b><small>'+(t?Math.round(d*100/t):0)+'%</small></div>';
+  let h='<div class="mp-head"><div class="mp-glitch">LIFE//MAP</div><button type="button" class="mp-btn" data-act="mpadd" data-id="">＋ 大區塊</button></div>'+
+    '<div class="mp-sys">'+blocks.length+' 個大區塊 · 完成 '+d+'/'+t+' 步</div><div class="mp-grid">';
   blocks.forEach((b,i)=>{
-    const a=(-90+i*360/blocks.length)*Math.PI/180;const x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);const c=b.color||MCOL[i%MCOL.length];
-    const lx=Math.max(4,Math.min(W-136,x-66));const ly=Math.sin(a)>-0.6?y+16:y-78;
-    h+='<span class="mp-planet" style="left:'+(x-13)+'px;top:'+(y-13)+'px;--c:'+c+'"></span>'+
-      '<button type="button" class="mp-tag" data-act="mpgo" data-id="'+esc(b.id)+'" style="left:'+lx+'px;top:'+ly+'px;--c:'+c+'"><span><b>'+esc(b.name)+'</b><small>'+mPct(b.id)+'%</small></span><small class="mp-tn">'+esc((b.notes||[])[0]||"點進去寫現在做到哪")+'</small></button>';
+    const c=b.color||MCOL[i%MCOL.length];const p=mPct(b.id);const notes=(b.notes||[]).slice(0,2);const n=mKids(b.id).length;
+    h+='<button type="button" class="mp-tile" data-act="mpgo" data-id="'+esc(b.id)+'" style="--c:'+c+'"><span class="mp-th"><b>'+esc(b.name)+'</b><small>'+p+'%</small></span>'+
+      '<span class="mp-bar"><i style="width:'+p+'%"></i></span>'+
+      (notes.length?notes.map(x=>'<small class="mp-tn">'+esc(x)+'</small>').join(""):'<small class="mp-tn dim">點進去寫現在做到哪</small>')+
+      '<small class="mp-meta">'+n+' 個小區塊</small></button>';
   });
   return h+'</div>';
 }
@@ -1078,8 +1079,8 @@ function mapPageHTML(){
   const n=mNode(M.path[M.path.length-1]);const c=mColor(n.id);const [d,t]=mSteps(n.id);
   const crumbs=['LIFE//MAP'].concat(M.path.slice(0,-1).map(id=>(mNode(id)||{}).name||""));
   let h='<div class="mp-top" style="--c:'+c+'"><button type="button" class="mp-back" data-act="mpback">‹ '+esc(crumbs[crumbs.length-1])+'</button><button type="button" class="mp-btn sm" data-act="mpedit" data-id="'+esc(n.id)+'">編輯</button></div>'+
-    '<div class="mp-title" style="--c:'+c+'"><small>'+({block:"SECTOR",sub:"NODE",branch:"BRANCH"}[n.kind]||"")+' · '+(t?Math.round(d*100/t)+'%':'0%')+'</small><h1>'+esc(n.name)+'</h1><span class="mp-bar big"><i style="width:'+(t?Math.round(d*100/t):0)+'%"></i></span></div>';
-  h+='<div class="mp-sec">現在做到哪</div>'+mNotesHTML(n,c);
+    '<div class="mp-title" style="--c:'+c+'"><h1>'+esc(n.name)+'</h1><span class="mp-bar big"><i style="width:'+(t?Math.round(d*100/t):0)+'%"></i></span></div>';
+  h+='<div style="height:14px"></div>'+mNotesHTML(n,c);
   if(n.kind==="branch")return h+mBranchHTML(n);
   const kids=mKids(n.id);const kl=n.kind==="block"?"小區塊":"支線";
   h+='<div class="mp-sec">'+(n.kind==="block"?"NODES":"BRANCHES")+' · '+kids.length+'</div><div class="mp-cards">'+kids.map(mCard).join("")+'</div>'+
