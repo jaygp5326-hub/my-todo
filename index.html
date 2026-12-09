@@ -513,11 +513,14 @@ function bucketList(b){return open().filter(x=>effB(x)===b).sort(byDate)}
 const inArea=(x,a)=>a===null?(!x.area||areas().indexOf(x.area)<0):x.area===a;
 
 /* ---------- daily roll ---------- */
+/* 沒做完、日期已經過了的事：日期改成今天，日曆才會跟著移到今天 */
+function carryDates(t){for(const it of open()){if(it.date&&it.date<t&&effB(it)==="today"&&!S.carried?.has(it.id)){(S.carried=S.carried||new Set()).add(it.id);db.doc("items/"+it.id).update({date:t,bucket:"today"}).catch(fail)}}}
 async function maybeRoll(){
   if(S.rolling||!S.ready.i||!S.ready.s)return;
   const t=today();
   if(!S.settings){S.rolling=true;await setSettings({lastRoll:t});S.rolling=false;return}
   const last=S.settings.lastRoll||t;
+  carryDates(t);
   if(last>=t){normalize();return maybeReview()}
   S.rolling=true;
   const tm=addDays(t,1);
@@ -712,7 +715,7 @@ function areasHTML(){
   if(none)h+='<button class="acard dim" type="button" data-act="goarea" data-k="none"><span class="an">還沒選領域</span><span class="ac">'+none+' 件</span></button>';
   return h+'</div>';
 }
-const APPVER="12/09-7";
+const APPVER="12/09-8";
 /* ---------- palettes (配色) ---------- */
 const PALETTES=[
  ["forest","森林夜",1,"#1F2925","#2A3631","#EEF3F0","#A7B5AD","#3A4842","#33403A","#5BD8A0","#2C4A3E","#0F1F18","#FF9F66"],

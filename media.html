@@ -41,7 +41,7 @@ button{cursor:pointer}
 .plus:disabled{opacity:.35}
 .plus{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:transparent;display:grid;place-items:center;font-size:16px;line-height:1;color:var(--muted);flex:none}
 .plus:hover{color:var(--text);border-color:var(--muted)}
-.back{flex:none;border:0;background:transparent;font-size:14px;font-weight:600;padding:6px 6px 6px 0;color:var(--muted);white-space:nowrap}
+.back{flex:none;border:0;background:transparent;font-size:20px;padding:0 6px 0 2px;color:var(--muted);white-space:nowrap}
 .quick{max-width:760px;margin:0 auto;display:flex;gap:8px;padding:0 max(12px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
 .quick input{flex:1;min-width:0;background:var(--s1);border:1px solid var(--acc);border-radius:10px;padding:9px 12px;font-size:15px}
 .quick input:focus{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
@@ -237,6 +237,7 @@ input[type=checkbox]{accent-color:var(--acc);width:17px;height:17px}
 .fchips button i{width:7px;height:7px;border-radius:50%;background:var(--c)}
 .fchips button[aria-pressed="true"]{background:var(--s2);color:var(--text);border-color:var(--muted)}
 .idea{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:14px;background:var(--s1);border:1px solid var(--line);text-align:left;width:100%}
+.regret{flex:none;border:1px solid var(--line);background:transparent;color:var(--text);font-size:13px;font-weight:600;border-radius:10px;padding:6px 9px;margin-right:6px;white-space:nowrap}.regret:disabled{opacity:.35}
 .appback{flex:none;border:0;background:none;color:var(--acc);font-size:15px;font-weight:600;padding:6px 4px 6px 0;white-space:nowrap}
 .shead{display:flex;align-items:center;justify-content:space-between;gap:10px}.shead h2{margin:0}
 .idea p{margin:0;font-size:15px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
@@ -605,25 +606,52 @@ $("main").addEventListener("touchend", e => {
 addEventListener("hashchange", route);
 const INAPP = window.parent !== window;
 const UPOF = {map:"more", data:"more", settings:"more"};
-const BACKBTN = () => ((S.hist && S.hist.length) || UPOF[S.route] || S.route === "work") ? `<button class="back" id="backBtn" aria-label="上一頁">← 上一頁</button>` : "";
+const BACKBTN = () => (UPOF[S.route] || S.route === "work") ? `<button class="back" id="backBtn" aria-label="返回">←</button>` : "";
 function goBack(){ const p = (S.hist || []).pop(); S.goingBack = true; location.hash = p !== undefined ? (p || "today") : (UPOF[S.route] || "today"); }
+/* ---------- 反悔：把上一個動作（新增、刪除、改日期、變成片…）整個還原 ---------- */
+const SHADOW = {}; const UNDO = []; let undoing = false;
+const shadowOf = c => SHADOW[c] || (SHADOW[c] = {});
+function recordOp(col, id, next){
+  if (undoing || col === "debug") return;
+  const prev = shadowOf(col)[id]; const now = Date.now(); const last = UNDO[UNDO.length-1];
+  const op = {col, id, prev};
+  if (last && now - last.t < 800){ if (!last.ops.some(o => o.col === col && o.id === id)) last.ops.push(op); last.t = now; }
+  else { UNDO.push({t:now, ops:[op]}); if (UNDO.length > 30) UNDO.shift(); }
+  if (next === undefined) delete shadowOf(col)[id]; else shadowOf(col)[id] = next;
+  const b = $("#regretBtn"); if (b) b.disabled = false;
+}
+async function regretLast(){
+  const g = UNDO.pop(); if (!g){ toast("沒有可以反悔的動作"); return; }
+  undoing = true;
+  try {
+    for (const o of g.ops.slice().reverse()){
+      const store = ["plans","events","stories","ideas","inbox"].includes(o.col) ? S[o.col] : null;
+      if (o.prev === undefined){ if (store) delete store[o.id]; delete shadowOf(o.col)[o.id]; await S.db.doc(`${o.col}/${o.id}`).delete(); }
+      else { const d = JSON.parse(o.prev); if (store){ const x = {...d, id:o.id}; if (o.col === "plans") normalizePlan(x); store[o.id] = x; } shadowOf(o.col)[o.id] = o.prev; await S.db.doc(`${o.col}/${o.id}`).set(d); }
+    }
+    toast("已反悔上一步");
+  } catch (e){ toast("反悔沒有成功，請再試一次"); }
+  undoing = false; closeLayer(); renderTop(); renderRoute();
+}
 const APPBACK = INAPP ? `<button class="appback" id="appBack" aria-label="返回待辦">‹ 待辦</button>` : "";
 function renderTop(){
   const sync = `<span class="dot ${S.syncState||""}" title="${esc(S.syncText||"")}"></span>`;
   const plus = `<button class="plus" id="plusBtn" aria-label="記下靈感" title="記下靈感">＋</button>`;
+  const regret = `<button class="regret" id="regretBtn" aria-label="反悔上一步" ${UNDO.length ? "" : "disabled"}>↶ 反悔</button>`;
   if (S.route === "work"){
     const p = S.plans[S.editing]; const t = TOPIC[p?.topic];
     $("#topIn").innerHTML = `${APPBACK}${BACKBTN()}<div class="top-t"><span class="mono">${sync}${esc(t?.name || "")}${p?.series ? " · " + esc(p.series) : ""}</span></div><span class="hint" id="savedTag"></span><button class="plus" id="undoBtn" aria-label="復原上一步" title="復原上一步">↶</button><button class="plus" id="redoBtn" aria-label="重做" title="重做" hidden>↷</button><button class="plus" id="moreBtn" aria-label="這支片的更多選項">⋯</button>${plus}`;
     $("#moreBtn").onclick = openPlanMore; $("#undoBtn").onclick = undo; $("#redoBtn").onclick = redo; updUndo();
   } else if (S.route === "today"){
-    $("#topIn").innerHTML = `${APPBACK}${BACKBTN()}<div class="top-t"><b>${today.getMonth()+1}/${today.getDate()}（${WD[today.getDay()]}）</b><span class="mono">${sync}<span id="todayCount">今天</span></span></div>${plus}`;
+    $("#topIn").innerHTML = `${APPBACK}${BACKBTN()}<div class="top-t"><b>${today.getMonth()+1}/${today.getDate()}（${WD[today.getDay()]}）</b><span class="mono">${sync}<span id="todayCount">今天</span></span></div>${regret}${plus}`;
   } else {
     const [t,s] = TITLES[S.route] || ["",""];
     const sub = S.route === "stories" ? `${md(ymd(S.stWeek))} – ${md(ymd(addDays(S.stWeek,6)))}` : S.route === "ideas" ? `${Object.values(S.ideas).filter(i => !i.converted).length} 個靈感` : s;
-    $("#topIn").innerHTML = `${APPBACK}${BACKBTN()}<div class="top-t"><b>${t}</b><span class="mono">${sync}${esc(sub||"")}</span></div>${plus}`;
+    $("#topIn").innerHTML = `${APPBACK}${BACKBTN()}<div class="top-t"><b>${t}</b><span class="mono">${sync}${esc(sub||"")}</span></div>${regret}${plus}`;
   }
   $("#plusBtn").onclick = openQuick;
   const bb = $("#backBtn"); if (bb) bb.onclick = goBack;
+  const rg = $("#regretBtn"); if (rg) rg.onclick = regretLast;
   const ab = $("#appBack"); if (ab) ab.onclick = () => parent.postMessage({t:"media-back"}, location.origin);
 }
 function renderRoute(){
@@ -1472,10 +1500,11 @@ addEventListener("error", e => dbg("ERR " + e.message + " @" + e.lineno));
 addEventListener("unhandledrejection", e => dbg("REJ " + (e.reason?.message || e.reason)));
 async function writeDoc(col, id, data){
   if (!S.db) return;
-  try { await S.db.doc(`${col}/${id}`).set(JSON.parse(JSON.stringify(data))); setSync("ok","已同步"); }
+  const js = JSON.stringify(data); recordOp(col, id, js);
+  try { await S.db.doc(`${col}/${id}`).set(JSON.parse(js)); setSync("ok","已同步"); }
   catch (e) { dbg("WRITE FAIL " + col + " " + (e?.code || e?.message)); setSync("warn","沒有儲存成功"); toast(e?.code === "invalid_argument" ? "你沒有編輯權限，變更沒有存下來" : "沒有儲存成功，請稍後再試"); }
 }
-async function removeDoc(col, id){ if (!S.db) return; try { await S.db.doc(`${col}/${id}`).delete(); } catch { toast("刪除沒有成功，請稍後再試"); } }
+async function removeDoc(col, id){ if (!S.db) return; recordOp(col, id, undefined); try { await S.db.doc(`${col}/${id}`).delete(); } catch { toast("刪除沒有成功，請稍後再試"); } }
 
 async function boot(){
   route();
@@ -1487,6 +1516,7 @@ async function boot(){
   const fail = () => setSync("warn","同步中斷，請重新開啟頁面");
   const col = name => db.collection(name).onSnapshot(s => {
     const next = Object.fromEntries(s.docs.map(d => [d.id, {...clone(d.data()), id:d.id}]));
+    if (!undoing){ const sh = SHADOW[name] = {}; s.docs.forEach(d => { sh[d.id] = JSON.stringify(d.data()); }); }
     if (name === "plans"){
       Object.values(next).forEach(normalizePlan);
       S.skipWork = false;
