@@ -41,7 +41,7 @@ button{cursor:pointer}
 .plus:disabled{opacity:.35}
 .plus{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:transparent;display:grid;place-items:center;font-size:16px;line-height:1;color:var(--muted);flex:none}
 .plus:hover{color:var(--text);border-color:var(--muted)}
-.back{border:0;background:transparent;font-size:20px;padding:0 4px 0 0;color:var(--muted)}
+.back{flex:none;border:0;background:transparent;font-size:14px;font-weight:600;padding:6px 6px 6px 0;color:var(--muted);white-space:nowrap}
 .quick{max-width:760px;margin:0 auto;display:flex;gap:8px;padding:0 max(12px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
 .quick input{flex:1;min-width:0;background:var(--s1);border:1px solid var(--acc);border-radius:10px;padding:9px 12px;font-size:15px}
 .quick input:focus{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
@@ -576,6 +576,8 @@ function route(){
   if (r === "work" && !S.plans[pid] && S.loaded){ location.hash = "today"; return; }
   if (S.editing && S.editing !== pid) flushPlan();
   if (S.editing !== pid){ S.tab = "script"; S.openLine = -1; S.scriptMode = "view"; }
+  if (S.curHash !== undefined && S.curHash !== h && !S.goingBack){ S.hist = (S.hist || []).concat(S.curHash).slice(-30); }
+  S.goingBack = false; S.curHash = h;
   S.route = r; S.editing = pid;
   document.body.classList.toggle("mode-d", r === "work");
   [...ROUTES, "work"].forEach(x => $("#v-"+x).hidden = x !== r);
@@ -602,24 +604,26 @@ $("main").addEventListener("touchend", e => {
 }, {passive:true});
 addEventListener("hashchange", route);
 const INAPP = window.parent !== window;
+const UPOF = {map:"more", data:"more", settings:"more"};
+const BACKBTN = () => ((S.hist && S.hist.length) || UPOF[S.route] || S.route === "work") ? `<button class="back" id="backBtn" aria-label="上一頁">← 上一頁</button>` : "";
+function goBack(){ const p = (S.hist || []).pop(); S.goingBack = true; location.hash = p !== undefined ? (p || "today") : (UPOF[S.route] || "today"); }
 const APPBACK = INAPP ? `<button class="appback" id="appBack" aria-label="返回待辦">‹ 待辦</button>` : "";
 function renderTop(){
   const sync = `<span class="dot ${S.syncState||""}" title="${esc(S.syncText||"")}"></span>`;
   const plus = `<button class="plus" id="plusBtn" aria-label="記下靈感" title="記下靈感">＋</button>`;
   if (S.route === "work"){
     const p = S.plans[S.editing]; const t = TOPIC[p?.topic];
-    $("#topIn").innerHTML = `<button class="back" id="backBtn" aria-label="返回">←</button><div class="top-t"><span class="mono">${sync}${esc(t?.name || "")}${p?.series ? " · " + esc(p.series) : ""}</span></div><span class="hint" id="savedTag"></span><button class="plus" id="undoBtn" aria-label="復原上一步" title="復原上一步">↶</button><button class="plus" id="redoBtn" aria-label="重做" title="重做" hidden>↷</button><button class="plus" id="moreBtn" aria-label="這支片的更多選項">⋯</button>${plus}`;
-    $("#backBtn").onclick = () => history.length > 1 ? history.back() : (location.hash = "today");
+    $("#topIn").innerHTML = `${APPBACK}${BACKBTN()}<div class="top-t"><span class="mono">${sync}${esc(t?.name || "")}${p?.series ? " · " + esc(p.series) : ""}</span></div><span class="hint" id="savedTag"></span><button class="plus" id="undoBtn" aria-label="復原上一步" title="復原上一步">↶</button><button class="plus" id="redoBtn" aria-label="重做" title="重做" hidden>↷</button><button class="plus" id="moreBtn" aria-label="這支片的更多選項">⋯</button>${plus}`;
     $("#moreBtn").onclick = openPlanMore; $("#undoBtn").onclick = undo; $("#redoBtn").onclick = redo; updUndo();
   } else if (S.route === "today"){
-    $("#topIn").innerHTML = `${APPBACK}<div class="top-t"><b>${today.getMonth()+1}/${today.getDate()}（${WD[today.getDay()]}）</b><span class="mono">${sync}<span id="todayCount">今天</span></span></div>${plus}`;
+    $("#topIn").innerHTML = `${APPBACK}${BACKBTN()}<div class="top-t"><b>${today.getMonth()+1}/${today.getDate()}（${WD[today.getDay()]}）</b><span class="mono">${sync}<span id="todayCount">今天</span></span></div>${plus}`;
   } else {
     const [t,s] = TITLES[S.route] || ["",""];
     const sub = S.route === "stories" ? `${md(ymd(S.stWeek))} – ${md(ymd(addDays(S.stWeek,6)))}` : S.route === "ideas" ? `${Object.values(S.ideas).filter(i => !i.converted).length} 個靈感` : s;
-    $("#topIn").innerHTML = `${["map","data","settings"].includes(S.route) ? `<button class="back" id="upBtn" aria-label="返回">←</button>` : APPBACK}<div class="top-t"><b>${t}</b><span class="mono">${sync}${esc(sub||"")}</span></div>${plus}`;
-    const up = $("#upBtn"); if (up) up.onclick = () => location.hash = "more";
+    $("#topIn").innerHTML = `${APPBACK}${BACKBTN()}<div class="top-t"><b>${t}</b><span class="mono">${sync}${esc(sub||"")}</span></div>${plus}`;
   }
   $("#plusBtn").onclick = openQuick;
+  const bb = $("#backBtn"); if (bb) bb.onclick = goBack;
   const ab = $("#appBack"); if (ab) ab.onclick = () => parent.postMessage({t:"media-back"}, location.origin);
 }
 function renderRoute(){

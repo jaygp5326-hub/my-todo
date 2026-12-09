@@ -152,7 +152,7 @@ header.top .gutter{padding-block:12px 10px;display:flex;flex-direction:column;ga
 .igrow .igtag{flex:none;font-size:12px;font-weight:700;color:#fff;background:var(--igc);border-radius:6px;padding:1px 6px;margin-right:8px}
 .igrow .check{border-color:var(--igc)}
 .igrow .when.late{color:#e07a7a}
-.list.iglist{margin-bottom:6px}
+.igfold{margin-top:10px}
 .mday em.more{background:none;color:var(--muted);padding:0 2px}
 .evlist{display:flex;flex-direction:column;gap:6px;margin:8px 0 6px}
 .evrow{background:var(--surface);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative}
@@ -670,11 +670,11 @@ function projHTML(pid){
 }
 function mapTop(){$("#p-map").scrollTop=0}
 function homeHTML(){
-  const igT=igToday();const td=todayList(),tm=bucketList("tomorrow"),wk=bucketList("week"),inbox=bucketList("inbox"),review=pendingReview();
+  const td=todayList(),tm=bucketList("tomorrow"),wk=bucketList("week"),inbox=bucketList("inbox"),review=pendingReview();
   let h="";
   if(review.length)h+='<div class="banner"><span>昨天有 '+review.length+' 件沒做完</span><button type="button" data-act="review">處理</button></div>';
-  h+='<section aria-labelledby="h-today"><div class="sechead"><h2 id="h-today">今天</h2><span class="count">'+(td.length+igT.length)+'</span></div>'+
-     questRowHTML()+(igT.length?'<div class="list iglist">'+igT.map(x=>igRowHTML(x,true)).join("")+'</div>':'')+listHTML(td,"today",igT.length?"":"今天還沒有事。")+'</section>';
+  h+='<section aria-labelledby="h-today"><div class="sechead"><h2 id="h-today">今天</h2><span class="count">'+td.length+'</span></div>'+
+     questRowHTML()+listHTML(td,"today","今天還沒有事。")+'</section>';
   h+='<section aria-labelledby="h-tm"><div class="sechead sub"><h2 id="h-tm">明天</h2><span class="count">'+tm.length+'</span></div>'+
      listHTML(tm,"tomorrow","明天的事，明天早上會自動變成今天。")+'</section>';
   h+='<section aria-labelledby="h-wk"><div class="sechead sub"><h2 id="h-wk">這週</h2><span class="count">'+wk.length+'</span></div>'+
@@ -712,7 +712,7 @@ function areasHTML(){
   if(none)h+='<button class="acard dim" type="button" data-act="goarea" data-k="none"><span class="an">還沒選領域</span><span class="ac">'+none+' 件</span></button>';
   return h+'</div>';
 }
-const APPVER="12/09-6";
+const APPVER="12/09-7";
 /* ---------- palettes (配色) ---------- */
 const PALETTES=[
  ["forest","森林夜",1,"#1F2925","#2A3631","#EEF3F0","#A7B5AD","#3A4842","#33403A","#5BD8A0","#2C4A3E","#0F1F18","#FF9F66"],
@@ -941,7 +941,7 @@ function calHTMLPage(){
   h+='<div class="sechead"><h2>'+esc(shortDate(sel))+(sel===t?'（今天）':'')+'</h2><button type="button" class="primary sm" data-act="evnew">＋ 行程</button></div>';
   const igs=igDay(sel);
   h+='<div class="evlist" id="evlist" data-d="'+sel+'">'+(evs.length?evs.map(ev=>evRowHTML(ev,false)).join(""):(igs.length?'':'<div class="empty">這天沒有行程。</div>'))+'</div>';
-  if(igs.length)h+='<div class="sechead sub"><h2>自媒體</h2><span class="count">'+igs.length+'</span></div><div class="list">'+igs.map(x=>igRowHTML(x,false)).join("")+'</div>';
+  if(igs.length)h+='<details class="fold igfold"'+(S.folds.has("ig")?' open':'')+' data-fold="ig"><summary><h2>自媒體</h2><span class="count">'+igs.length+'</span></summary><div class="list">'+igs.map(x=>igRowHTML(x,false)).join("")+'</div></details>';
   if(evs.length>1)h+='<p class="hint evhint">長按行程上下拖，可以調整順序。</p>';
   h+='<div class="sechead sub"><h2>待辦</h2><span class="count">'+todos.length+'</span></div>'+
      '<div class="list">'+(todos.length?todos.map(x=>rowHTML(x,false)).join(""):'<div class="empty">這天沒有排待辦。在待辦裡設日期，就會出現在這裡。</div>')+'</div>';
