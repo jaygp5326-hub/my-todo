@@ -449,15 +449,11 @@ header.top .gutter{padding-block:8px 8px;gap:8px}
 .ai-tl{margin-top:8px;border-radius:12px;overflow:hidden;background:#9A3522;color:#fff}
 .ai-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
 .ai-axis,.ai-lane{width:max-content}
-.ai-ln{position:sticky;left:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;width:min(100vw - 32px,600px);max-width:calc(100vw - 32px);appearance:none;border:0;background:none;color:#fff;font:inherit;text-align:left;padding:8px 10px 2px;cursor:pointer}
+.ai-ln{position:sticky;left:0;z-index:2;display:flex;align-items:baseline;gap:8px;width:min(100vw - 32px,600px);appearance:none;border:0;background:none;color:#fff;font:inherit;text-align:left;padding:10px 12px 0;cursor:pointer}
 .ai-ln b{font-size:15px;font-weight:800}
-.ai-ln .ai-st.ai-st{font-size:11px;padding:1px 8px;background:rgba(255,255,255,.2);color:#fff}
-.ai-ln .ai-st.st-stuck,.ai-ln .ai-st.st-due{background:#FFD23F;color:#5A1E10}
-.ai-pg{display:inline-flex;gap:3px;align-items:center}
-.ai-pg i{width:14px;height:6px;border-radius:3px;background:rgba(255,255,255,.28)}
-.ai-pg i.d{background:#fff}.ai-pg i.n{background:#FFD23F}
-.ai-lnow{font-size:13px;opacity:.95}
-.ai-lcnt{font-size:12px;opacity:.8;margin-left:auto}
+.ai-lnow{font-size:13px;opacity:.75}
+.ai-lnow::before{content:"→ "}
+.ai-dot{width:8px;height:8px;border-radius:50%;background:#FFD23F;align-self:center}
 .ai-axr{position:relative;height:44px}
 .ai-ax{position:absolute;top:0;height:44px;display:flex;flex-direction:column;justify-content:center;padding-left:4px;border-left:1px solid rgba(255,255,255,.22)}
 .ai-ax small{font-size:10px;opacity:.8;white-space:nowrap}
@@ -465,10 +461,10 @@ header.top .gutter{padding-block:8px 8px;gap:8px}
 .ai-ax.we small{opacity:1;color:#FFD9A8}
 .ai-ax.now{background:rgba(255,255,255,.16)}
 .ai-ax.wk{background:rgba(0,0,0,.14)}
-.ai-lane{border-top:2px solid rgba(255,255,255,.5)}
-.ai-run{position:relative;min-height:40px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.13) 0 1px,transparent 1px 46px) 0 0/644px 100% no-repeat}
+.ai-lane{border-top:1px solid rgba(255,255,255,.35)}
+.ai-run{position:relative;min-height:16px}
 .ai-run em{position:absolute;left:10px;top:8px;font-style:normal;font-size:13px;opacity:.8}
-.ai-ev{position:absolute;top:8px;appearance:none;border:0;border-left:4px solid #fff;background:rgba(0,0,0,.28);color:#fff;font:14px/28px var(--font);height:28px;padding:0 8px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-align:left}
+.ai-ev{position:absolute;top:8px;appearance:none;border:0;border-left:4px solid #fff;background:rgba(0,0,0,.28);color:#fff;font:14px/28px var(--font);height:28px;padding:0 8px;white-space:nowrap;max-width:132px;overflow:hidden;display:flex;cursor:pointer;text-align:left}
 .ai-ev .ai-d{font-family:var(--num);font-weight:700;font-size:15px;margin-right:5px}
 .ai-ev.hard{background:#fff;color:#8F2F1D;font-weight:700;border-left-color:#FFD23F}
 .ai-ev.k-found{background:transparent;border:1px dashed rgba(255,255,255,.8);border-left:4px dashed #fff}
@@ -520,6 +516,10 @@ header.top .gutter{padding-block:8px 8px;gap:8px}
 .ai-tt small.late{color:var(--hard);font-weight:700}
 .ai-more{appearance:none;border:0;background:none;color:var(--accent);font:600 14px var(--font);padding:10px 0;text-align:left;cursor:pointer;border-top:1px solid var(--line)}
 .ai-none{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.ai-ev .ai-et{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ai-ev .ai-d{flex:0 0 auto}
+.ai-more-n{flex:0 0 auto;margin-left:5px;font-family:var(--num);font-weight:700;opacity:.85}
+.ai-ax{border-left:0}
 </style>
 </head>
 <body>
@@ -809,7 +809,7 @@ function areasHTML(){
   if(none)h+='<button class="acard dim" type="button" data-act="goarea" data-k="none"><span class="an">還沒選領域</span><span class="ac">'+none+' 件</span></button>';
   return h+'</div>';
 }
-const APPVER="12/23-ai2";
+const APPVER="12/23-ai3";
 /* ---------- palettes (配色) ---------- */
 const PALETTES=[
  ["forest","森林夜",1,"#1F2925","#2A3631","#EEF3F0","#A7B5AD","#3A4842","#33403A","#5BD8A0","#2C4A3E","#0F1F18","#FF9F66"],
@@ -1324,7 +1324,7 @@ function aiLay(){
       const l=Number(e.dataset.x),w=e.offsetWidth;let k=ends.findIndex(v=>v<=l-3);if(k<0)k=ends.length;
       ends[k]=l+w;e.style.top=(4+k*34)+"px";
     });
-    r.style.height=Math.max(40,8+ends.length*34)+"px";
+    r.style.height=(ends.length?8+ends.length*34:10)+"px";
   });
 }
 function aiFoundHTML(b){
@@ -1352,25 +1352,23 @@ function aiTimelineHTML(b){
   const other=ev.filter(e=>e.k==="todo"&&own(Object.assign({id:e.id},S.items.get(e.id)||{}))==="other").concat(found.filter(f=>!pids.has(f.project)).map(f=>({d:f.date,t:f.label,k:"found",fk:aiFoundKey(f)})));
   lanes.push({p:{id:"other",name:"其他待辦"},ev:other});
   const cal=ev.filter(e=>e.k==="cal");if(cal.length)lanes.push({p:{id:"cal",name:"行事曆"},ev:cal});
-  lanes.forEach(l=>l.ev.sort((a,c)=>a.d<c.d?-1:a.d>c.d?1:0));
+  lanes.forEach(l=>{l.ev.sort((a,c)=>a.d<c.d?-1:a.d>c.d?1:((c.hard?1:0)-(a.hard?1:0)));const g=[];l.ev.forEach(e=>{const last=g[g.length-1];if(last&&last.d===e.d){last.n++;last.hard=last.hard||e.hard}else g.push(Object.assign({n:1},e))});l.ev=g});
   const axis=cells.map((c,i)=>{const dt=parse(c.from);
     if(c.day)return '<span class="ai-ax'+(i===0?' now':'')+(dt.getDay()===0||dt.getDay()===6?' we':'')+'" style="left:'+c.x+'px;width:'+c.w+'px"><small>'+(i===0?"今天":"週"+WD[dt.getDay()])+'</small><b>'+(dt.getDate()===1||i===0?(dt.getMonth()+1)+"/":"")+dt.getDate()+'</b></span>';
     return '<span class="ai-ax wk" style="left:'+c.x+'px;width:'+c.w+'px"><small>'+(i===14?"之後每週":"")+'</small><b>'+aiMD(c.from)+'</b></span>'}).join("");
-  const chip=e=>{
+  const chip=(e,pid)=>{
     const x=aiX(cells,e.d);if(x<0)return "";
-    const act=e.k==="todo"?'data-act="aiedit" data-id="'+esc(e.id)+'"':e.k==="ig"?'data-act="aiig" data-id="'+esc(e.pid||"")+'"':e.k==="cal"?'data-act="evopen" data-k="'+esc(e.ek)+'"':'data-act="aifound" data-k="'+esc(e.fk)+'"';
-    return '<button type="button" class="ai-ev k-'+e.k+(e.hard?' hard':'')+'" data-x="'+x+'" style="left:'+x+'px" '+act+'>'+(e.d>=cells[14].from?'<span class="ai-d">'+esc(aiMD(e.d))+'</span>':'')+esc(e.t)+'</button>';
+    const act=e.n>1?'data-act="aigo" data-id="'+esc(pid)+'"':e.k==="todo"?'data-act="aiedit" data-id="'+esc(e.id)+'"':e.k==="ig"?'data-act="aiig" data-id="'+esc(e.pid||"")+'"':e.k==="cal"?'data-act="evopen" data-k="'+esc(e.ek)+'"':'data-act="aifound" data-k="'+esc(e.fk)+'"';
+    return '<button type="button" class="ai-ev k-'+e.k+(e.hard?' hard':'')+'" data-x="'+x+'" style="left:'+x+'px" '+act+' title="'+esc(e.t)+'">'+(e.d>=cells[14].from?'<span class="ai-d">'+esc(aiMD(e.d))+'</span>':'')+'<span class="ai-et">'+esc(e.t)+'</span>'+(e.n>1?'<span class="ai-more-n">+'+(e.n-1)+'</span>':'')+'</button>';
   };
   const head=p=>{
     if(p.id==="other"||p.id==="cal")return '<div class="ai-ln"><b>'+esc(p.name)+'</b></div>';
-    const pa=aiPath(p),st=AIST[p.state]?p.state:"quiet",n=aiOpenOf(b,p.id).length;
-    return '<button type="button" class="ai-ln" data-act="aigo" data-id="'+esc(p.id)+'"><b>'+esc(p.name)+'</b><span class="ai-st st-'+st+'">'+AIST[st]+'</span>'+
-      (pa.steps.length?'<span class="ai-pg">'+pa.steps.map(s=>'<i class="'+(s.done?'d':s===pa.now?'n':'')+'"></i>').join("")+'</span><span class="ai-lnow">'+(pa.now?'現在：'+esc(pa.now.t):'全部完成')+'</span>':'')+
-      '<span class="ai-lcnt">'+n+' 件沒完成 ›</span></button>';
+    const pa=aiPath(p),st=p.state==="stuck"||p.state==="due"?p.state:"";
+    return '<button type="button" class="ai-ln" data-act="aigo" data-id="'+esc(p.id)+'">'+(st?'<i class="ai-dot st-'+st+'" title="'+AIST[st]+'"></i>':'')+'<b>'+esc(p.name)+'</b>'+(pa.now?'<span class="ai-lnow">'+esc(pa.now.t)+'</span>':'')+'</button>';
   };
-  const rows=lanes.map(l=>'<div class="ai-lane">'+head(l.p)+'<div class="ai-run" style="width:'+W+'px">'+(l.ev.map(chip).join("")||'<em>三個月內沒有排日期</em>')+'</div></div>').join("");
+  const rows=lanes.map(l=>'<div class="ai-lane">'+head(l.p)+'<div class="ai-run" style="width:'+W+'px">'+(l.ev.map(e=>chip(e,l.p.id)).join(""))+'</div></div>').join("");
   return '<div class="ai-tl"><div class="ai-scroll" id="aiscroll"><div class="ai-axis"><div class="ai-axr" style="width:'+W+'px">'+axis+'</div></div>'+rows+'</div></div>'+
-    '<p class="ai-hint">一個專案一條。前兩週一天一格，之後一週一格，看到 '+aiMD(end)+'，往左滑看更後面。點專案名稱看它的進度和沒完成的待辦；點事情可以打開來改。白底是硬期限，虛線是 App 裡還沒有的日期。</p>';
+    '<p class="ai-hint">往左滑看到 '+aiMD(end)+'。點專案名稱看細節。白底是硬期限。</p>';
 }
 /* 每個專案：走到哪一步、現在狀況、下一步、還沒完成的待辦 */
 function aiTodoRow(x){
