@@ -448,12 +448,13 @@ header.top .gutter{padding-block:8px 8px;gap:8px}
 /* 時間軸：紅色跑道，橫向捲動 */
 .ai-tl{margin-top:8px;border-radius:12px;overflow:hidden;background:#9A3522;color:#fff}
 .ai-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
-.ai-axis,.ai-lane{width:max-content}
-.ai-ln{position:sticky;left:0;z-index:2;display:flex;align-items:baseline;gap:8px;width:min(100vw - 32px,600px);appearance:none;border:0;background:none;color:#fff;font:inherit;text-align:left;padding:10px 12px 0;cursor:pointer}
-.ai-ln b{font-size:15px;font-weight:800}
-.ai-lnow{font-size:13px;opacity:.75}
+.ai-axis,.ai-lane{display:flex;width:max-content}
+.ai-ln,.ai-corner{position:sticky;left:0;z-index:2;flex:0 0 100px;width:100px;background:#82291A;border-right:1px solid rgba(255,255,255,.35)}
+.ai-ln{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;appearance:none;border-top:0;border-bottom:0;border-left:0;color:#fff;font:inherit;text-align:left;padding:8px 8px 8px 12px;cursor:pointer}
+.ai-ln b{font-size:14px;line-height:1.3;font-weight:800}
+.ai-lnow{font-size:12px;line-height:1.35;opacity:.8}
 .ai-lnow::before{content:"→ "}
-.ai-dot{width:8px;height:8px;border-radius:50%;background:#FFD23F;align-self:center}
+.ai-dot{position:absolute;left:4px;top:14px;width:5px;height:5px;border-radius:50%;background:#FFD23F}
 .ai-axr{position:relative;height:44px}
 .ai-ax{position:absolute;top:0;height:44px;display:flex;flex-direction:column;justify-content:center;padding-left:4px;border-left:1px solid rgba(255,255,255,.22)}
 .ai-ax small{font-size:10px;opacity:.8;white-space:nowrap}
@@ -462,7 +463,7 @@ header.top .gutter{padding-block:8px 8px;gap:8px}
 .ai-ax.now{background:rgba(255,255,255,.16)}
 .ai-ax.wk{background:rgba(0,0,0,.14)}
 .ai-lane{border-top:1px solid rgba(255,255,255,.35)}
-.ai-run{position:relative;min-height:16px}
+.ai-run{position:relative;min-height:44px}
 .ai-run em{position:absolute;left:10px;top:8px;font-style:normal;font-size:13px;opacity:.8}
 .ai-ev{position:absolute;top:8px;appearance:none;border:0;border-left:4px solid #fff;background:rgba(0,0,0,.28);color:#fff;font:14px/28px var(--font);height:28px;padding:0 8px;white-space:nowrap;max-width:132px;overflow:hidden;display:flex;cursor:pointer;text-align:left}
 .ai-ev .ai-d{font-family:var(--num);font-weight:700;font-size:15px;margin-right:5px}
@@ -809,7 +810,7 @@ function areasHTML(){
   if(none)h+='<button class="acard dim" type="button" data-act="goarea" data-k="none"><span class="an">還沒選領域</span><span class="ac">'+none+' 件</span></button>';
   return h+'</div>';
 }
-const APPVER="12/23-ai3";
+const APPVER="12/23-ai4";
 /* ---------- palettes (配色) ---------- */
 const PALETTES=[
  ["forest","森林夜",1,"#1F2925","#2A3631","#EEF3F0","#A7B5AD","#3A4842","#33403A","#5BD8A0","#2C4A3E","#0F1F18","#FF9F66"],
@@ -1322,9 +1323,9 @@ function aiLay(){
     const ends=[];
     r.querySelectorAll(".ai-ev").forEach(e=>{
       const l=Number(e.dataset.x),w=e.offsetWidth;let k=ends.findIndex(v=>v<=l-3);if(k<0)k=ends.length;
-      ends[k]=l+w;e.style.top=(4+k*34)+"px";
+      ends[k]=l+w;e.style.top=(8+k*34)+"px";
     });
-    r.style.height=(ends.length?8+ends.length*34:10)+"px";
+    r.style.height=Math.max(44,8+ends.length*34)+"px";
   });
 }
 function aiFoundHTML(b){
@@ -1367,7 +1368,7 @@ function aiTimelineHTML(b){
     return '<button type="button" class="ai-ln" data-act="aigo" data-id="'+esc(p.id)+'">'+(st?'<i class="ai-dot st-'+st+'" title="'+AIST[st]+'"></i>':'')+'<b>'+esc(p.name)+'</b>'+(pa.now?'<span class="ai-lnow">'+esc(pa.now.t)+'</span>':'')+'</button>';
   };
   const rows=lanes.map(l=>'<div class="ai-lane">'+head(l.p)+'<div class="ai-run" style="width:'+W+'px">'+(l.ev.map(e=>chip(e,l.p.id)).join(""))+'</div></div>').join("");
-  return '<div class="ai-tl"><div class="ai-scroll" id="aiscroll"><div class="ai-axis"><div class="ai-axr" style="width:'+W+'px">'+axis+'</div></div>'+rows+'</div></div>'+
+  return '<div class="ai-tl"><div class="ai-scroll" id="aiscroll"><div class="ai-axis"><div class="ai-corner"></div><div class="ai-axr" style="width:'+W+'px">'+axis+'</div></div>'+rows+'</div></div>'+
     '<p class="ai-hint">往左滑看到 '+aiMD(end)+'。點專案名稱看細節。白底是硬期限。</p>';
 }
 /* 每個專案：走到哪一步、現在狀況、下一步、還沒完成的待辦 */
