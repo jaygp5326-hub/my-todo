@@ -449,7 +449,15 @@ header.top .gutter{padding-block:8px 8px;gap:8px}
 .ai-tl{margin-top:8px;border-radius:12px;overflow:hidden;background:#9A3522;color:#fff}
 .ai-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
 .ai-axis,.ai-lane{width:max-content}
-.ai-ln{position:sticky;left:0;z-index:2;display:block;width:max-content;font-size:13px;font-weight:700;padding:6px 10px 0;opacity:.95}
+.ai-ln{position:sticky;left:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;width:min(100vw - 32px,600px);max-width:calc(100vw - 32px);appearance:none;border:0;background:none;color:#fff;font:inherit;text-align:left;padding:8px 10px 2px;cursor:pointer}
+.ai-ln b{font-size:15px;font-weight:800}
+.ai-ln .ai-st.ai-st{font-size:11px;padding:1px 8px;background:rgba(255,255,255,.2);color:#fff}
+.ai-ln .ai-st.st-stuck,.ai-ln .ai-st.st-due{background:#FFD23F;color:#5A1E10}
+.ai-pg{display:inline-flex;gap:3px;align-items:center}
+.ai-pg i{width:14px;height:6px;border-radius:3px;background:rgba(255,255,255,.28)}
+.ai-pg i.d{background:#fff}.ai-pg i.n{background:#FFD23F}
+.ai-lnow{font-size:13px;opacity:.95}
+.ai-lcnt{font-size:12px;opacity:.8;margin-left:auto}
 .ai-axr{position:relative;height:44px}
 .ai-ax{position:absolute;top:0;height:44px;display:flex;flex-direction:column;justify-content:center;padding-left:4px;border-left:1px solid rgba(255,255,255,.22)}
 .ai-ax small{font-size:10px;opacity:.8;white-space:nowrap}
@@ -494,6 +502,24 @@ header.top .gutter{padding-block:8px 8px;gap:8px}
 .ai-hrow small{font-size:12px;color:var(--muted)}
 .ai-hrow p{margin:3px 0 0;font-size:15px;line-height:1.5}
 #ainoteform textarea{width:100%;font:16px/1.5 var(--font);padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);margin:6px 0 12px}
+/* 專案卡：進度路線和沒完成的待辦 */
+.ai-path{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center}
+.ai-path li{font-size:14px;line-height:1.3;padding:4px 10px;border-radius:999px;background:var(--chip);color:var(--muted)}
+.ai-path li.d{background:var(--accent-soft);color:var(--ink)}
+.ai-path li.d::before{content:"✓ ";color:var(--accent);font-weight:800}
+.ai-path li.n{background:var(--warn-bg);color:var(--warn-ink);font-weight:800;box-shadow:0 0 0 2px var(--hard) inset}
+.ai-path li.n::before{content:"現在 ";font-weight:800}
+.ai-path li+li::after{content:none}
+.ai-tdh{margin:14px 0 4px;font-size:14px;font-weight:700;color:var(--muted)}
+.ai-tdh b{color:var(--ink)}
+.ai-tds{display:flex;flex-direction:column}
+.ai-td{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);min-height:44px}
+.ai-ck{flex:0 0 22px;width:22px;height:22px;border-radius:6px;border:2px solid var(--muted);background:none;cursor:pointer;padding:0}
+.ai-tt{flex:1;min-width:0;appearance:none;border:0;background:none;color:var(--ink);font:15px/1.4 var(--font);text-align:left;display:flex;justify-content:space-between;gap:8px;padding:8px 0;cursor:pointer}
+.ai-tt small{flex:0 0 auto;font-size:13px;color:var(--muted)}
+.ai-tt small.late{color:var(--hard);font-weight:700}
+.ai-more{appearance:none;border:0;background:none;color:var(--accent);font:600 14px var(--font);padding:10px 0;text-align:left;cursor:pointer;border-top:1px solid var(--line)}
+.ai-none{margin:4px 0 0;font-size:14px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -783,7 +809,7 @@ function areasHTML(){
   if(none)h+='<button class="acard dim" type="button" data-act="goarea" data-k="none"><span class="an">還沒選領域</span><span class="ac">'+none+' 件</span></button>';
   return h+'</div>';
 }
-const APPVER="12/23-ai1";
+const APPVER="12/23-ai2";
 /* ---------- palettes (配色) ---------- */
 const PALETTES=[
  ["forest","森林夜",1,"#1F2925","#2A3631","#EEF3F0","#A7B5AD","#3A4842","#33403A","#5BD8A0","#2C4A3E","#0F1F18","#FF9F66"],
@@ -1290,25 +1316,6 @@ function aiFoundList(b){
 }
 function aiFoundKey(f){let h=0;const s=f.date+"|"+f.label;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return "f"+f.date.replace(/-/g,"")+"-"+(h>>>0).toString(36)}
 
-/* 橫向跑道：一條一個種類，事情照日期放，重疊就往下一排 */
-function aiTimelineHTML(b){
-  const t=today(),cells=aiCells(),end=cells[cells.length-1].to,W=cells[cells.length-1].x+cells[cells.length-1].w;
-  const ev=aiEvents(t,end);
-  const lanes=[["todo","待辦"],["ig","自媒體"],["cal","行事曆"]].map(([k,n])=>({k:k,n:n,ev:ev.filter(e=>e.k===k)})).filter(l=>l.k!=="cal"||l.ev.length);
-  const found=aiFoundList(b).filter(f=>f.date<=end);
-  if(found.length)lanes.push({k:"found",n:"App 裡沒有",ev:found.map(f=>({d:f.date,t:f.label,k:"found",fk:aiFoundKey(f)}))});
-  const axis=cells.map((c,i)=>{const dt=parse(c.from);
-    if(c.day)return '<span class="ai-ax'+(i===0?' now':'')+(dt.getDay()===0||dt.getDay()===6?' we':'')+'" style="left:'+c.x+'px;width:'+c.w+'px"><small>'+(i===0?"今天":"週"+WD[dt.getDay()])+'</small><b>'+(dt.getDate()===1||i===0?(dt.getMonth()+1)+"/":"")+dt.getDate()+'</b></span>';
-    return '<span class="ai-ax wk" style="left:'+c.x+'px;width:'+c.w+'px"><small>'+(i===14?"之後每週":"")+'</small><b>'+aiMD(c.from)+'</b></span>'}).join("");
-  const chip=e=>{
-    const x=aiX(cells,e.d);if(x<0)return "";
-    const act=e.k==="todo"?'data-act="aiedit" data-id="'+esc(e.id)+'"':e.k==="ig"?'data-act="aiig" data-id="'+esc(e.pid||"")+'"':e.k==="cal"?'data-act="evopen" data-k="'+esc(e.ek)+'"':'data-act="aifound" data-k="'+esc(e.fk)+'"';
-    return '<button type="button" class="ai-ev k-'+e.k+(e.hard?' hard':'')+'" data-x="'+x+'" style="left:'+x+'px" '+act+'>'+(e.d>=cells[14].from?'<span class="ai-d">'+esc(aiMD(e.d))+'</span>':'')+esc(e.t)+'</button>';
-  };
-  const rows=lanes.map(l=>'<div class="ai-lane"><b class="ai-ln">'+esc(l.n)+'</b><div class="ai-run" style="width:'+W+'px">'+(l.ev.map(chip).join("")||'<em>沒有排事情</em>')+'</div></div>').join("");
-  return '<div class="ai-tl"><div class="ai-scroll" id="aiscroll"><div class="ai-axis"><div class="ai-axr" style="width:'+W+'px">'+axis+'</div></div>'+rows+'</div></div>'+
-    '<p class="ai-hint">前兩週一天一格，之後一週一格，看到 '+aiMD(end)+'。往左滑看更後面。點一下可以打開。'+(lanes.some(l=>l.ev.some(e=>e.hard))?'白底的是硬期限。':'')+'</p>';
-}
 /* 排版：照實際寬度往下疊，不重疊 */
 function aiLay(){
   document.querySelectorAll("#aix .ai-run").forEach(r=>{
@@ -1327,17 +1334,69 @@ function aiFoundHTML(b){
     '<div class="ai-fda"><button type="button" class="ai-btn pri" data-act="aiadd" data-k="'+esc(aiFoundKey(f))+'">加進待辦</button><button type="button" class="ai-btn" data-act="aiskip" data-k="'+esc(aiFoundKey(f))+'">不用</button></div></div>').join("")+'</div>';
 }
 function aiMineHTML(n){return '<div class="ai-mine"><small>你 '+esc(aiStamp(n.at))+' 寫的，明早整理會採用</small><p>'+esc(n.text)+'</p></div>'}
+/* 專案歸類：早上整理在 projects[].itemIds 指定哪些待辦屬於哪個專案；沒指定的看待辦的領域 */
+const AI_AREA={"協會":"ctpa","自媒體":"ig","初階班":"class","工作坊":"class","私人課":"class","商業合作":"biz","贊助":"biz"};
+const AI_DEF=[["ig","IG 影片"],["ctpa","跑酷協會"],["apc","APC 台灣站"],["site","個人網站"],["biz","商業與贊助"],["class","初階班與工作坊"]];
+function aiProjList(b){return (b&&b.projects&&b.projects.length)?b.projects:AI_DEF.map(([id,name])=>({id:id,name:name,state:"quiet"}))}
+function aiOwner(b){const ids=new Set(aiProjList(b).map(p=>p.id));const m=new Map();aiProjList(b).forEach(p=>(p.itemIds||[]).forEach(id=>m.set(id,p.id)));return x=>{const o=m.get(x.id)||AI_AREA[x.area];return o&&ids.has(o)?o:"other"}}
+function aiPath(p){const st=(p&&p.path)||[];const i=st.findIndex(s=>!s.done);return {steps:st,done:st.filter(s=>s.done).length,now:i<0?null:st[i]}}
+function aiOpenOf(b,pid){const own=aiOwner(b);return open().filter(x=>x.bucket!=="goal"&&own(x)===pid).sort(byDate)}
+
+/* 橫向跑道：一個專案一條，條上方寫專案名稱、狀態、走到哪一步 */
+function aiTimelineHTML(b){
+  const t=today(),cells=aiCells(),end=cells[cells.length-1].to,W=cells[cells.length-1].x+cells[cells.length-1].w;
+  const ev=aiEvents(t,end),own=aiOwner(b),found=aiFoundList(b).filter(f=>f.date<=end);
+  const ps=aiProjList(b);const pids=new Set(ps.map(p=>p.id));
+  const lanes=ps.map(p=>({p:p,ev:ev.filter(e=>(e.k==="todo"&&own(S.items.get(e.id)?Object.assign({id:e.id},S.items.get(e.id)):{})===p.id)||(e.k==="ig"&&p.id==="ig"))
+    .concat(found.filter(f=>f.project===p.id).map(f=>({d:f.date,t:f.label,k:"found",fk:aiFoundKey(f)})))}));
+  const other=ev.filter(e=>e.k==="todo"&&own(Object.assign({id:e.id},S.items.get(e.id)||{}))==="other").concat(found.filter(f=>!pids.has(f.project)).map(f=>({d:f.date,t:f.label,k:"found",fk:aiFoundKey(f)})));
+  lanes.push({p:{id:"other",name:"其他待辦"},ev:other});
+  const cal=ev.filter(e=>e.k==="cal");if(cal.length)lanes.push({p:{id:"cal",name:"行事曆"},ev:cal});
+  lanes.forEach(l=>l.ev.sort((a,c)=>a.d<c.d?-1:a.d>c.d?1:0));
+  const axis=cells.map((c,i)=>{const dt=parse(c.from);
+    if(c.day)return '<span class="ai-ax'+(i===0?' now':'')+(dt.getDay()===0||dt.getDay()===6?' we':'')+'" style="left:'+c.x+'px;width:'+c.w+'px"><small>'+(i===0?"今天":"週"+WD[dt.getDay()])+'</small><b>'+(dt.getDate()===1||i===0?(dt.getMonth()+1)+"/":"")+dt.getDate()+'</b></span>';
+    return '<span class="ai-ax wk" style="left:'+c.x+'px;width:'+c.w+'px"><small>'+(i===14?"之後每週":"")+'</small><b>'+aiMD(c.from)+'</b></span>'}).join("");
+  const chip=e=>{
+    const x=aiX(cells,e.d);if(x<0)return "";
+    const act=e.k==="todo"?'data-act="aiedit" data-id="'+esc(e.id)+'"':e.k==="ig"?'data-act="aiig" data-id="'+esc(e.pid||"")+'"':e.k==="cal"?'data-act="evopen" data-k="'+esc(e.ek)+'"':'data-act="aifound" data-k="'+esc(e.fk)+'"';
+    return '<button type="button" class="ai-ev k-'+e.k+(e.hard?' hard':'')+'" data-x="'+x+'" style="left:'+x+'px" '+act+'>'+(e.d>=cells[14].from?'<span class="ai-d">'+esc(aiMD(e.d))+'</span>':'')+esc(e.t)+'</button>';
+  };
+  const head=p=>{
+    if(p.id==="other"||p.id==="cal")return '<div class="ai-ln"><b>'+esc(p.name)+'</b></div>';
+    const pa=aiPath(p),st=AIST[p.state]?p.state:"quiet",n=aiOpenOf(b,p.id).length;
+    return '<button type="button" class="ai-ln" data-act="aigo" data-id="'+esc(p.id)+'"><b>'+esc(p.name)+'</b><span class="ai-st st-'+st+'">'+AIST[st]+'</span>'+
+      (pa.steps.length?'<span class="ai-pg">'+pa.steps.map(s=>'<i class="'+(s.done?'d':s===pa.now?'n':'')+'"></i>').join("")+'</span><span class="ai-lnow">'+(pa.now?'現在：'+esc(pa.now.t):'全部完成')+'</span>':'')+
+      '<span class="ai-lcnt">'+n+' 件沒完成 ›</span></button>';
+  };
+  const rows=lanes.map(l=>'<div class="ai-lane">'+head(l.p)+'<div class="ai-run" style="width:'+W+'px">'+(l.ev.map(chip).join("")||'<em>三個月內沒有排日期</em>')+'</div></div>').join("");
+  return '<div class="ai-tl"><div class="ai-scroll" id="aiscroll"><div class="ai-axis"><div class="ai-axr" style="width:'+W+'px">'+axis+'</div></div>'+rows+'</div></div>'+
+    '<p class="ai-hint">一個專案一條。前兩週一天一格，之後一週一格，看到 '+aiMD(end)+'，往左滑看更後面。點專案名稱看它的進度和沒完成的待辦；點事情可以打開來改。白底是硬期限，虛線是 App 裡還沒有的日期。</p>';
+}
+/* 每個專案：走到哪一步、現在狀況、下一步、還沒完成的待辦 */
+function aiTodoRow(x){
+  const late=x.date&&x.date<today();
+  return '<div class="ai-td"><button type="button" class="ai-ck" data-act="aidone" data-id="'+esc(x.id)+'" aria-label="標記完成：'+esc(x.title)+'"></button><button type="button" class="ai-tt" data-act="aiedit" data-id="'+esc(x.id)+'"><span>'+esc(x.title)+'</span>'+(x.date?'<small class="'+(late?'late':'')+'">'+esc(aiMD(x.date))+(late?' 過期':'')+'</small>':'')+'</button></div>';
+}
+function aiTodoList(b,pid){
+  const list=aiOpenOf(b,pid);if(!list.length)return '<p class="ai-none">沒有還沒完成的待辦。</p>';
+  const more=S.aiMore&&S.aiMore.has(pid),shown=more?list:list.slice(0,5);
+  return '<div class="ai-tds">'+shown.map(aiTodoRow).join("")+(list.length>5?'<button type="button" class="ai-more" data-act="aimore" data-id="'+esc(pid)+'">'+(more?'收起來':'還有 '+(list.length-5)+' 件')+'</button>':'')+'</div>';
+}
 function aiProjHTML(b){
-  const ps=(b&&b.projects)||[];if(!ps.length)return '';
-  const at=aiBriefAt(b);
-  return '<h2 class="ai-h2">每個專案</h2><p class="ai-sub">看到舊的或寫錯的，按「更新」寫一句就好。</p><div class="ai-projs">'+ps.map(p=>{
-    const st=AIST[p.state]?p.state:"quiet";const fresh=aiNotes(p.id).filter(n=>(n.at||0)>at).slice(0,2);
-    return '<article class="ai-proj"><div class="ai-ph"><h3>'+esc(p.name)+'</h3><span class="ai-st st-'+st+'">'+AIST[st]+'</span></div>'+
+  const ps=aiProjList(b);const at=aiBriefAt(b);
+  let h='<h2 class="ai-h2">每個專案</h2><p class="ai-sub">看到舊的或寫錯的，按「更新」寫一句就好。待辦可以直接在這裡打勾。</p><div class="ai-projs">'+ps.map(p=>{
+    const st=AIST[p.state]?p.state:"quiet";const fresh=aiNotes(p.id).filter(n=>(n.at||0)>at).slice(0,2);const pa=aiPath(p);const n=aiOpenOf(b,p.id).length;
+    return '<article class="ai-proj" id="aip-'+esc(p.id)+'"><div class="ai-ph"><h3>'+esc(p.name)+'</h3><span class="ai-st st-'+st+'">'+AIST[st]+'</span></div>'+
+      (pa.steps.length?'<ol class="ai-path">'+pa.steps.map(s=>'<li class="'+(s.done?'d':s===pa.now?'n':'')+'">'+esc(s.t)+'</li>').join("")+'</ol>':'')+
       fresh.map(aiMineHTML).join("")+
-      '<p class="ai-line">'+esc(p.line||"")+'</p>'+
+      (p.line?'<p class="ai-line">'+esc(p.line)+'</p>':'')+
       (p.next?'<p class="ai-next"><b>下一步：</b>'+esc(p.next)+'</p>':'')+
+      '<div class="ai-tdh">還沒完成的待辦 <b>'+n+'</b></div>'+aiTodoList(b,p.id)+
       '<div class="ai-pf"><small>'+esc(p.basis?"依據："+p.basis:"")+'</small><button type="button" class="ai-btn" data-act="ainote" data-id="'+esc(p.id)+'">更新</button></div></article>';
-  }).join("")+'</div>';
+  }).join("");
+  const on=aiOpenOf(b,"other").length;
+  if(on)h+='<article class="ai-proj" id="aip-other"><div class="ai-ph"><h3>其他待辦</h3><span class="ai-st">沒歸到專案</span></div><div class="ai-tdh">還沒完成 <b>'+on+'</b></div>'+aiTodoList(b,"other")+'</article>';
+  return h+'</div>';
 }
 function aiHTML(){
   if(!S.ready.i)return '<div class="empty">正在讀取…</div>';
@@ -1379,6 +1438,9 @@ function aiAction(act,el){
   if(act==="aiig"){goTab(3);igOpen(id);return}
   if(act==="aifound"){const s=document.getElementById("ai-"+k);if(s){s.scrollIntoView({behavior:"smooth",block:"center"});s.classList.add("flash");setTimeout(()=>s.classList.remove("flash"),1200)}return}
   if(act==="ainote"){aiOpenNote(id);return}
+  if(act==="aidone"){if(S.items.get(id))toggleDone(id);return}
+  if(act==="aimore"){S.aiMore=S.aiMore||new Set();S.aiMore.has(id)?S.aiMore.delete(id):S.aiMore.add(id);render();return}
+  if(act==="aigo"){const s=document.getElementById("aip-"+id);if(s)s.scrollIntoView({behavior:"smooth",block:"start"});return}
   if(act==="aidel"){const prev=S.aiNotes&&S.aiNotes.get(id);if(prev)delDoc("ai_notes",id,prev);return}
   if(act==="aiskip"){db.doc("ai_seen/"+k).set({at:Date.now()}).catch(fail);return}
   if(act==="aiadd"){
