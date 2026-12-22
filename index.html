@@ -810,7 +810,7 @@ function areasHTML(){
   if(none)h+='<button class="acard dim" type="button" data-act="goarea" data-k="none"><span class="an">還沒選領域</span><span class="ac">'+none+' 件</span></button>';
   return h+'</div>';
 }
-const APPVER="12/23-ai4";
+const APPVER="12/23-ai5";
 /* ---------- palettes (配色) ---------- */
 const PALETTES=[
  ["forest","森林夜",1,"#1F2925","#2A3631","#EEF3F0","#A7B5AD","#3A4842","#33403A","#5BD8A0","#2C4A3E","#0F1F18","#FF9F66"],
@@ -1364,8 +1364,7 @@ function aiTimelineHTML(b){
   };
   const head=p=>{
     if(p.id==="other"||p.id==="cal")return '<div class="ai-ln"><b>'+esc(p.name)+'</b></div>';
-    const pa=aiPath(p),st=p.state==="stuck"||p.state==="due"?p.state:"";
-    return '<button type="button" class="ai-ln" data-act="aigo" data-id="'+esc(p.id)+'">'+(st?'<i class="ai-dot st-'+st+'" title="'+AIST[st]+'"></i>':'')+'<b>'+esc(p.name)+'</b>'+(pa.now?'<span class="ai-lnow">'+esc(pa.now.t)+'</span>':'')+'</button>';
+    return '<button type="button" class="ai-ln" data-act="aigo" data-id="'+esc(p.id)+'"><b>'+esc(p.name)+'</b></button>';
   };
   const rows=lanes.map(l=>'<div class="ai-lane">'+head(l.p)+'<div class="ai-run" style="width:'+W+'px">'+(l.ev.map(e=>chip(e,l.p.id)).join(""))+'</div></div>').join("");
   return '<div class="ai-tl"><div class="ai-scroll" id="aiscroll"><div class="ai-axis"><div class="ai-corner"></div><div class="ai-axr" style="width:'+W+'px">'+axis+'</div></div>'+rows+'</div></div>'+
