@@ -465,7 +465,7 @@ header.top .gutter{padding-block:8px 8px;gap:8px}
 .ai-lane{border-top:1px solid rgba(255,255,255,.35)}
 .ai-run{position:relative;min-height:44px}
 .ai-run em{position:absolute;left:10px;top:8px;font-style:normal;font-size:13px;opacity:.8}
-.ai-ev{position:absolute;top:8px;appearance:none;border:0;border-left:4px solid #fff;background:rgba(0,0,0,.28);color:#fff;font:14px/28px var(--font);height:28px;padding:0 8px;white-space:nowrap;max-width:132px;overflow:hidden;display:flex;cursor:pointer;text-align:left}
+.ai-ev{position:absolute;top:8px;appearance:none;border:0;border-left:4px solid #fff;background:rgba(0,0,0,.28);color:#fff;font:14px/28px var(--font);height:28px;padding:0 8px;white-space:nowrap;max-width:190px;overflow:hidden;display:flex;cursor:pointer;text-align:left}
 .ai-ev .ai-d{font-family:var(--num);font-weight:700;font-size:15px;margin-right:5px}
 .ai-ev.hard{background:#fff;color:#8F2F1D;font-weight:700;border-left-color:#FFD23F}
 .ai-ev.k-found{background:transparent;border:1px dashed rgba(255,255,255,.8);border-left:4px dashed #fff}
@@ -810,7 +810,7 @@ function areasHTML(){
   if(none)h+='<button class="acard dim" type="button" data-act="goarea" data-k="none"><span class="an">還沒選領域</span><span class="ac">'+none+' 件</span></button>';
   return h+'</div>';
 }
-const APPVER="12/23-ai5";
+const APPVER="12/23-ai6";
 /* ---------- palettes (配色) ---------- */
 const PALETTES=[
  ["forest","森林夜",1,"#1F2925","#2A3631","#EEF3F0","#A7B5AD","#3A4842","#33403A","#5BD8A0","#2C4A3E","#0F1F18","#FF9F66"],
@@ -1353,7 +1353,7 @@ function aiTimelineHTML(b){
   const other=ev.filter(e=>e.k==="todo"&&own(Object.assign({id:e.id},S.items.get(e.id)||{}))==="other").concat(found.filter(f=>!pids.has(f.project)).map(f=>({d:f.date,t:f.label,k:"found",fk:aiFoundKey(f)})));
   lanes.push({p:{id:"other",name:"其他待辦"},ev:other});
   const cal=ev.filter(e=>e.k==="cal");if(cal.length)lanes.push({p:{id:"cal",name:"行事曆"},ev:cal});
-  lanes.forEach(l=>{l.ev.sort((a,c)=>a.d<c.d?-1:a.d>c.d?1:((c.hard?1:0)-(a.hard?1:0)));const g=[];l.ev.forEach(e=>{const last=g[g.length-1];if(last&&last.d===e.d){last.n++;last.hard=last.hard||e.hard}else g.push(Object.assign({n:1},e))});l.ev=g});
+  lanes.forEach(l=>{l.ev.sort((a,c)=>a.d<c.d?-1:a.d>c.d?1:((c.hard?1:0)-(a.hard?1:0)));});
   const axis=cells.map((c,i)=>{const dt=parse(c.from);
     if(c.day)return '<span class="ai-ax'+(i===0?' now':'')+(dt.getDay()===0||dt.getDay()===6?' we':'')+'" style="left:'+c.x+'px;width:'+c.w+'px"><small>'+(i===0?"今天":"週"+WD[dt.getDay()])+'</small><b>'+(dt.getDate()===1||i===0?(dt.getMonth()+1)+"/":"")+dt.getDate()+'</b></span>';
     return '<span class="ai-ax wk" style="left:'+c.x+'px;width:'+c.w+'px"><small>'+(i===14?"之後每週":"")+'</small><b>'+aiMD(c.from)+'</b></span>'}).join("");
