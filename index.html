@@ -426,6 +426,74 @@ header.top .gutter{padding-block:8px 8px;gap:8px}
 #home details.fold>summary h2{font-size:15px}
 #home details.fold .list{margin:2px 0 10px}
 @media (prefers-reduced-motion:no-preference){.sheet.enter{animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}}
+/* 小助手頁：好讀優先，用 App 本身的配色；只有時間軸沿用桌面小助手的紅色跑道 */
+.panel.ai .gutter{gap:0;padding-top:8px}
+.ai-top{padding:6px 0 4px}
+.ai-kick{display:block;font-size:14px;font-weight:700;color:var(--hard)}
+.ai-head{margin:6px 0 0;font-size:26px;line-height:1.3;font-weight:800;text-wrap:balance}
+.ai-why{margin:8px 0 0;font-size:16px;line-height:1.7}
+.ai-when{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.ai-when.old{color:var(--warn-ink);background:var(--warn-bg);padding:6px 10px;border-radius:8px}
+.ai-count{margin:12px 0 0;font-size:16px}
+.ai-count b{font-family:var(--num);font-size:22px}
+.ai-count b.bad{color:var(--hard)}
+.ai-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ai-btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 15px/1 var(--font);padding:10px 14px;border-radius:10px;text-decoration:none;cursor:pointer;min-height:42px;display:inline-flex;align-items:center}
+.ai-btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ai-h2{margin:30px 0 4px;font-size:20px;font-weight:800}
+.ai-sub{margin:0 0 10px;font-size:14px;color:var(--muted)}
+.ai-mine{margin-top:10px;padding:10px 12px;background:var(--accent-soft);border-radius:10px}
+.ai-mine small{font-size:12px;color:var(--muted)}
+.ai-mine p{margin:3px 0 0;font-size:15px;line-height:1.55}
+/* 時間軸：紅色跑道，橫向捲動 */
+.ai-tl{margin-top:8px;border-radius:12px;overflow:hidden;background:#9A3522;color:#fff}
+.ai-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+.ai-axis,.ai-lane{width:max-content}
+.ai-ln{position:sticky;left:0;z-index:2;display:block;width:max-content;font-size:13px;font-weight:700;padding:6px 10px 0;opacity:.95}
+.ai-axr{position:relative;height:44px}
+.ai-ax{position:absolute;top:0;height:44px;display:flex;flex-direction:column;justify-content:center;padding-left:4px;border-left:1px solid rgba(255,255,255,.22)}
+.ai-ax small{font-size:10px;opacity:.8;white-space:nowrap}
+.ai-ax b{font-family:var(--num);font-size:17px;line-height:1.1}
+.ai-ax.we small{opacity:1;color:#FFD9A8}
+.ai-ax.now{background:rgba(255,255,255,.16)}
+.ai-ax.wk{background:rgba(0,0,0,.14)}
+.ai-lane{border-top:2px solid rgba(255,255,255,.5)}
+.ai-run{position:relative;min-height:40px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.13) 0 1px,transparent 1px 46px) 0 0/644px 100% no-repeat}
+.ai-run em{position:absolute;left:10px;top:8px;font-style:normal;font-size:13px;opacity:.8}
+.ai-ev{position:absolute;top:8px;appearance:none;border:0;border-left:4px solid #fff;background:rgba(0,0,0,.28);color:#fff;font:14px/28px var(--font);height:28px;padding:0 8px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-align:left}
+.ai-ev .ai-d{font-family:var(--num);font-weight:700;font-size:15px;margin-right:5px}
+.ai-ev.hard{background:#fff;color:#8F2F1D;font-weight:700;border-left-color:#FFD23F}
+.ai-ev.k-found{background:transparent;border:1px dashed rgba(255,255,255,.8);border-left:4px dashed #fff}
+.ai-hint{margin:8px 0 0;font-size:13px;color:var(--muted);line-height:1.6}
+/* App 裡沒有的日期 */
+.ai-found{display:flex;flex-direction:column;gap:8px}
+.ai-fd{background:var(--surface);box-shadow:var(--shadow);border-radius:12px;padding:12px 14px;transition:background .3s}
+.ai-fd.flash{background:var(--warn-bg)}
+.ai-fdt b{display:block;font-size:16px;line-height:1.45}
+.ai-fdt small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.ai-fda{display:flex;gap:8px;margin-top:10px}
+/* 每個專案：像一般卡片，字大、行距鬆 */
+.ai-projs{display:flex;flex-direction:column;gap:12px}
+.ai-proj{background:var(--surface);box-shadow:var(--shadow);border-radius:14px;padding:16px}
+.ai-ph{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ai-ph h3{margin:0;font-size:18px;font-weight:800}
+.ai-st{flex:0 0 auto;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--chip);color:var(--muted)}
+.ai-st.st-stuck{background:#FBE3DC;color:#A33A1E}
+.ai-st.st-due{background:var(--warn-bg);color:var(--warn-ink)}
+.ai-st.st-moving{background:var(--accent-soft);color:var(--ink)}
+.ai-line{margin:10px 0 0;font-size:16px;line-height:1.75}
+.ai-next{margin:10px 0 0;font-size:16px;line-height:1.65}
+.ai-next b{color:var(--accent)}
+.ai-pf{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:12px}
+.ai-pf small{font-size:12px;line-height:1.5;color:var(--muted)}
+.ai-pf .ai-btn{flex:0 0 auto}
+.ai-foot{margin:30px 0 10px;font-size:13px;line-height:1.7;color:var(--muted)}
+/* 更新的彈出窗 */
+.ai-hist{margin-top:18px;display:flex;flex-direction:column;gap:8px}
+.ai-hrow{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.ai-hrow small{font-size:12px;color:var(--muted)}
+.ai-hrow p{margin:3px 0 0;font-size:15px;line-height:1.5}
+#ainoteform textarea{width:100%;font:16px/1.5 var(--font);padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);margin:6px 0 12px}
 </style>
 </head>
 <body>
@@ -444,14 +512,14 @@ header.top .gutter{padding-block:8px 8px;gap:8px}
     <div class="panel" id="p-cal" aria-label="日曆"><div class="gutter" id="calp"></div></div>
     <div class="panel" id="p-rem" aria-label="固定提醒"><div class="gutter" id="rem"></div></div>
     <div class="panel media" id="p-media" aria-label="自媒體"><iframe id="mediaframe" title="自媒體" src="media.html" loading="lazy"></iframe></div>
-    <div class="panel mp" id="p-map" aria-label="地圖"><div class="gutter" id="mapx"></div></div>
+    <div class="panel ai" id="p-map" aria-label="小助手"><div class="gutter" id="aix"></div></div>
   </div>
   <nav class="tabbar" aria-label="頁面">
     <button class="tab on" type="button" data-tab="0">待辦</button>
     <button class="tab" type="button" data-tab="1">日曆</button>
     <button class="tab" type="button" data-tab="2">固定提醒</button>
     <button class="tab" type="button" data-tab="3">自媒體</button>
-    <button class="tab" type="button" data-tab="4">地圖</button>
+    <button class="tab" type="button" data-tab="4">小助手</button>
   </nav>
 </div>
 <div id="sheet-root"></div>
@@ -566,7 +634,7 @@ function renderNow(){
   paint("home",homeHTML());
   paint("rem",remHTML());
   paint("calp",calHTMLPage());
-  paint("mapx",mapPageHTML());
+  paint("aix",aiHTML());aiLay();
   if(S.sheetRender)S.sheetRender();
 }
 /* don't wipe a field the user is typing in; refocus empty add-boxes after a redraw */
@@ -715,7 +783,7 @@ function areasHTML(){
   if(none)h+='<button class="acard dim" type="button" data-act="goarea" data-k="none"><span class="an">還沒選領域</span><span class="ac">'+none+' 件</span></button>';
   return h+'</div>';
 }
-const APPVER="12/09-8";
+const APPVER="12/23-ai1";
 /* ---------- palettes (配色) ---------- */
 const PALETTES=[
  ["forest","森林夜",1,"#1F2925","#2A3631","#EEF3F0","#A7B5AD","#3A4842","#33403A","#5BD8A0","#2C4A3E","#0F1F18","#FF9F66"],
@@ -1177,6 +1245,157 @@ pager.addEventListener("scroll",()=>{clearTimeout(pager.t);pager.t=setTimeout(()
 function goTab(i){pager.scrollTo({left:i*pager.clientWidth,behavior:"smooth"});setTab(i)}
 window.addEventListener("resize",()=>{const i=Number(($(".tab.on")||{dataset:{tab:0}}).dataset.tab);pager.scrollLeft=i*pager.clientWidth});
 
+/* ---------- 小助手（取代地圖頁） ----------
+   時間軸：直接讀 App 的即時資料（待辦、自媒體排程、iCloud 行事曆），刪掉或打勾馬上消失。
+   簡報：每天早上的整理寫進 ai_brief/<日期>；你寫的更新存在 ai_notes，整理時優先採用。
+   在資料夾找到、但 App 裡沒有的日期放在 brief.found，你按「加進待辦」或「不用」。 */
+const AI_CHAT="https://claude.ai/artifact/5pVitQKLCqbvrYAmH7aXbB";
+const AIST={stuck:"卡住",due:"有期限",moving:"有進展",quiet:"沒動靜"};
+const AI_DW=46,AI_WW=64;
+const aiMD=d=>{const x=parse(d);return (x.getMonth()+1)+"/"+x.getDate()};
+const aiHM=s=>{const d=new Date(s);return isNaN(d)?"":String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+function aiBrief(){let b=null;(S.aiBrief||new Map()).forEach(v=>{if(v&&v.date&&(!b||v.date>b.date))b=v});return b}
+function aiBriefAt(b){if(!b)return 0;const t=new Date(b.date+"T"+(b.time||"09:00")+":00");return isNaN(t)?0:t.getTime()}
+function aiNotes(pid){return Array.from(S.aiNotes||new Map(),([id,v])=>Object.assign({id},v)).filter(n=>n&&n.text&&(pid==null||n.project===pid)).sort((a,b)=>(b.at||0)-(a.at||0))}
+const aiNorm=s=>String(s||"").replace(/[\s：:、，,。（）()「」]/g,"").toLowerCase();
+function aiStamp(ms){const d=new Date(ms||0);return (d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+
+/* 某段日期內的所有事：都是 App 即時資料 */
+function aiEvents(from,to){
+  const out=[];
+  open().forEach(x=>{if(x.bucket==="goal")return;const d=todoDay(x);if(d&&d>=from&&d<=to)out.push({d:d,t:x.title,k:"todo",hard:!!x.hard,id:x.id})});
+  igItems().forEach(x=>{if(x.date>=from&&x.date<=to)out.push({d:x.date,t:x.tn+"："+x.title,k:"ig",pid:x.planId})});
+  (C.events||[]).forEach(ev=>evDays(ev).forEach(d=>{if(d>=from&&d<=to)out.push({d:d,t:(ev.allDay?"":aiHM(ev.start)+" ")+(ev.title||"行程"),k:"cal",ek:ev.id})}));
+  return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:((b.hard?1:0)-(a.hard?1:0)));
+}
+/* 格子：前 14 天一天一格，之後一週一格（週一到週日），看到大約三個月後 */
+function aiCells(){
+  const t=today(),cells=[];let x=0;
+  for(let i=0;i<14;i++){const d=addDays(t,i);cells.push({from:d,to:d,day:true,x:x,w:AI_DW,len:1});x+=AI_DW}
+  let s=addDays(t,14);const end=addDays(t,91);
+  while(s<=end){const wd=(parse(s).getDay()+6)%7;const e=addDays(s,6-wd);const len=7-wd;const w=Math.round(AI_WW*len/7);cells.push({from:s,to:e,day:false,x:x,w:w,len:len});x+=w;s=addDays(e,1)}
+  return cells;
+}
+function aiX(cells,d){
+  const c=cells.find(c=>d>=c.from&&d<=c.to);if(!c)return -1;
+  if(c.day)return c.x;
+  const off=Math.round((parse(d)-parse(c.from))/864e5);return c.x+Math.round(c.w*off/c.len);
+}
+function aiFoundList(b){
+  return ((b&&b.found)||[]).filter(f=>{
+    if(!f||!f.date||!f.label||f.date<today())return false;
+    if(S.aiSeen&&S.aiSeen.has(aiFoundKey(f)))return false;
+    const n=aiNorm(f.label);return !all().some(x=>x.date===f.date&&(aiNorm(x.title).includes(n)||n.includes(aiNorm(x.title))));
+  });
+}
+function aiFoundKey(f){let h=0;const s=f.date+"|"+f.label;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return "f"+f.date.replace(/-/g,"")+"-"+(h>>>0).toString(36)}
+
+/* 橫向跑道：一條一個種類，事情照日期放，重疊就往下一排 */
+function aiTimelineHTML(b){
+  const t=today(),cells=aiCells(),end=cells[cells.length-1].to,W=cells[cells.length-1].x+cells[cells.length-1].w;
+  const ev=aiEvents(t,end);
+  const lanes=[["todo","待辦"],["ig","自媒體"],["cal","行事曆"]].map(([k,n])=>({k:k,n:n,ev:ev.filter(e=>e.k===k)})).filter(l=>l.k!=="cal"||l.ev.length);
+  const found=aiFoundList(b).filter(f=>f.date<=end);
+  if(found.length)lanes.push({k:"found",n:"App 裡沒有",ev:found.map(f=>({d:f.date,t:f.label,k:"found",fk:aiFoundKey(f)}))});
+  const axis=cells.map((c,i)=>{const dt=parse(c.from);
+    if(c.day)return '<span class="ai-ax'+(i===0?' now':'')+(dt.getDay()===0||dt.getDay()===6?' we':'')+'" style="left:'+c.x+'px;width:'+c.w+'px"><small>'+(i===0?"今天":"週"+WD[dt.getDay()])+'</small><b>'+(dt.getDate()===1||i===0?(dt.getMonth()+1)+"/":"")+dt.getDate()+'</b></span>';
+    return '<span class="ai-ax wk" style="left:'+c.x+'px;width:'+c.w+'px"><small>'+(i===14?"之後每週":"")+'</small><b>'+aiMD(c.from)+'</b></span>'}).join("");
+  const chip=e=>{
+    const x=aiX(cells,e.d);if(x<0)return "";
+    const act=e.k==="todo"?'data-act="aiedit" data-id="'+esc(e.id)+'"':e.k==="ig"?'data-act="aiig" data-id="'+esc(e.pid||"")+'"':e.k==="cal"?'data-act="evopen" data-k="'+esc(e.ek)+'"':'data-act="aifound" data-k="'+esc(e.fk)+'"';
+    return '<button type="button" class="ai-ev k-'+e.k+(e.hard?' hard':'')+'" data-x="'+x+'" style="left:'+x+'px" '+act+'>'+(e.d>=cells[14].from?'<span class="ai-d">'+esc(aiMD(e.d))+'</span>':'')+esc(e.t)+'</button>';
+  };
+  const rows=lanes.map(l=>'<div class="ai-lane"><b class="ai-ln">'+esc(l.n)+'</b><div class="ai-run" style="width:'+W+'px">'+(l.ev.map(chip).join("")||'<em>沒有排事情</em>')+'</div></div>').join("");
+  return '<div class="ai-tl"><div class="ai-scroll" id="aiscroll"><div class="ai-axis"><div class="ai-axr" style="width:'+W+'px">'+axis+'</div></div>'+rows+'</div></div>'+
+    '<p class="ai-hint">前兩週一天一格，之後一週一格，看到 '+aiMD(end)+'。往左滑看更後面。點一下可以打開。'+(lanes.some(l=>l.ev.some(e=>e.hard))?'白底的是硬期限。':'')+'</p>';
+}
+/* 排版：照實際寬度往下疊，不重疊 */
+function aiLay(){
+  document.querySelectorAll("#aix .ai-run").forEach(r=>{
+    const ends=[];
+    r.querySelectorAll(".ai-ev").forEach(e=>{
+      const l=Number(e.dataset.x),w=e.offsetWidth;let k=ends.findIndex(v=>v<=l-3);if(k<0)k=ends.length;
+      ends[k]=l+w;e.style.top=(4+k*34)+"px";
+    });
+    r.style.height=Math.max(40,8+ends.length*34)+"px";
+  });
+}
+function aiFoundHTML(b){
+  const list=aiFoundList(b);if(!list.length)return '';
+  return '<h2 class="ai-h2">App 裡沒有的日期</h2><p class="ai-sub">從專案資料夾找到的，要不要加進待辦由你決定。</p><div class="ai-found">'+list.map(f=>
+    '<div class="ai-fd" id="ai-'+esc(aiFoundKey(f))+'"><div class="ai-fdt"><b>'+esc(aiMD(f.date))+'（'+WD[parse(f.date).getDay()]+'）'+esc(f.label)+'</b><small>'+esc(f.src||"")+'</small></div>'+
+    '<div class="ai-fda"><button type="button" class="ai-btn pri" data-act="aiadd" data-k="'+esc(aiFoundKey(f))+'">加進待辦</button><button type="button" class="ai-btn" data-act="aiskip" data-k="'+esc(aiFoundKey(f))+'">不用</button></div></div>').join("")+'</div>';
+}
+function aiMineHTML(n){return '<div class="ai-mine"><small>你 '+esc(aiStamp(n.at))+' 寫的，明早整理會採用</small><p>'+esc(n.text)+'</p></div>'}
+function aiProjHTML(b){
+  const ps=(b&&b.projects)||[];if(!ps.length)return '';
+  const at=aiBriefAt(b);
+  return '<h2 class="ai-h2">每個專案</h2><p class="ai-sub">看到舊的或寫錯的，按「更新」寫一句就好。</p><div class="ai-projs">'+ps.map(p=>{
+    const st=AIST[p.state]?p.state:"quiet";const fresh=aiNotes(p.id).filter(n=>(n.at||0)>at).slice(0,2);
+    return '<article class="ai-proj"><div class="ai-ph"><h3>'+esc(p.name)+'</h3><span class="ai-st st-'+st+'">'+AIST[st]+'</span></div>'+
+      fresh.map(aiMineHTML).join("")+
+      '<p class="ai-line">'+esc(p.line||"")+'</p>'+
+      (p.next?'<p class="ai-next"><b>下一步：</b>'+esc(p.next)+'</p>':'')+
+      '<div class="ai-pf"><small>'+esc(p.basis?"依據："+p.basis:"")+'</small><button type="button" class="ai-btn" data-act="ainote" data-id="'+esc(p.id)+'">更新</button></div></article>';
+  }).join("")+'</div>';
+}
+function aiHTML(){
+  if(!S.ready.i)return '<div class="empty">正在讀取…</div>';
+  const b=aiBrief(),t=today();
+  const todayN=todayList().length,late=open().filter(x=>x.date&&x.date<t).length;
+  let h='<div class="ai-top">';
+  if(b){
+    h+='<small class="ai-kick">今天先做這件</small><h1 class="ai-head">'+esc(b.headline||"")+'</h1>'+(b.why?'<p class="ai-why">'+esc(b.why)+'</p>':'');
+    h+='<p class="ai-when'+(b.date!==t?' old':'')+'">'+(b.date===t?'今天 '+esc(b.time||"")+' 整理':'這是 '+esc(aiMD(b.date))+' '+esc(b.time||"")+' 整理的，今天的還沒出來')+'。時間軸是即時的。</p>';
+  }else{
+    h+='<small class="ai-kick">還沒有簡報</small><h1 class="ai-head">明天早上開電腦後會出現</h1><p class="ai-why">下面的時間軸已經跟 App 即時同步。</p>';
+  }
+  h+='<p class="ai-count">今天待辦 <b>'+todayN+'</b> 件'+(late?'，過期 <b class="bad">'+late+'</b> 件':'')+'</p>';
+  h+='<div class="ai-acts"><button type="button" class="ai-btn" data-act="ainote" data-id="general">告訴小助手一件事</button><a class="ai-btn" href="'+AI_CHAT+'" target="_blank" rel="noopener">跟小助手聊 ↗</a></div>';
+  const gen=aiNotes("general").filter(n=>(n.at||0)>aiBriefAt(b)).slice(0,3);
+  if(gen.length)h+=gen.map(aiMineHTML).join("");
+  h+='</div>';
+  h+='<h2 class="ai-h2">時間軸</h2>'+aiTimelineHTML(b);
+  h+=aiFoundHTML(b);
+  h+=aiProjHTML(b);
+  h+='<p class="ai-foot">每天早上整理一次：讀 App、專案資料夾和你寫的更新。小助手只寫自己的資料，不會改你的待辦。</p>';
+  return h;
+}
+function aiProjName(pid){if(pid==="general")return "告訴小助手";const b=aiBrief();const p=b&&(b.projects||[]).find(x=>x.id===pid);return p?p.name:"更新"}
+function aiOpenNote(pid){
+  openSheet(()=>{
+    const old=aiNotes(pid).slice(0,6);
+    return head(aiProjName(pid))+
+      '<form id="ainoteform" class="evform" data-id="'+esc(pid)+'" autocomplete="off"><p class="hint">'+(pid==="general"?'寫任何小助手該知道的事，例如「APC 已經報名了」「1/10 要去高雄」。':'寫現在的真實進度，或哪裡寫錯了。明早整理會以你寫的為準。')+'</p>'+
+      '<textarea id="ai-note" rows="4" placeholder="例如：已經送件了／改到 1/10"></textarea>'+
+      '<button class="primary wide" type="submit">存起來</button></form>'+
+      (old.length?'<div class="ai-hist"><span class="flabel">之前寫過</span>'+old.map(n=>'<div class="ai-hrow"><div><small>'+esc(aiStamp(n.at))+'</small><p>'+esc(n.text)+'</p></div><button type="button" class="mini" data-act="aidel" data-id="'+esc(n.id)+'">刪掉</button></div>').join("")+'</div>':'');
+  });
+  const ta=$("#ai-note");if(ta)ta.focus();
+}
+function aiAction(act,el){
+  const id=el.dataset.id,k=el.dataset.k;
+  if(act==="aiedit"){if(S.items.get(id))openEdit(id);return}
+  if(act==="aiig"){goTab(3);igOpen(id);return}
+  if(act==="aifound"){const s=document.getElementById("ai-"+k);if(s){s.scrollIntoView({behavior:"smooth",block:"center"});s.classList.add("flash");setTimeout(()=>s.classList.remove("flash"),1200)}return}
+  if(act==="ainote"){aiOpenNote(id);return}
+  if(act==="aidel"){const prev=S.aiNotes&&S.aiNotes.get(id);if(prev)delDoc("ai_notes",id,prev);return}
+  if(act==="aiskip"){db.doc("ai_seen/"+k).set({at:Date.now()}).catch(fail);return}
+  if(act==="aiadd"){
+    const b=aiBrief();const f=((b&&b.found)||[]).find(x=>aiFoundKey(x)===k);if(!f)return;
+    openNew(f.label,null);if(S.draft){S.draft.date=f.date;S.draft.bucket=bucketForDate(f.date);S.sheetHTML=null;S.sheetRender&&S.sheetRender()}
+    return;
+  }
+}
+function aiSubmit(f){
+  if(f.id!=="ainoteform")return false;
+  const v=$("#ai-note").value.trim();if(!v){toast("先寫內容");return true}
+  db.collection("ai_notes").add({project:f.dataset.id,text:v,at:Date.now()}).then(r=>{if(r)pushUndo("ai_notes",r.id,null)}).catch(fail);
+  closeSheet();toast("存好了，明早整理會採用");return true;
+}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>aiLay());
+window.addEventListener("resize",()=>aiLay());
+
 /* ---------- sheets ---------- */
 /* First open builds the scrim + animates; later re-renders only swap the sheet's contents so nothing jumps. */
 /* small inline date picker (the native iPhone picker covers the whole screen) */
@@ -1283,6 +1502,7 @@ document.addEventListener("click",e=>{
   if(act==="noop")return;
   if(/^ev|^gocal$/.test(act)){calAction(act,el);return}
   if(/^mp/.test(act)){mapAction(act,el);return}
+  if(/^ai/.test(act)){aiAction(act,el);return}
   if(act==="settings"){openSettings();return}
   if(act==="palettes"){openPalettes();return}
   if(act==="palette"){applyPalette(el.dataset.k);S.sheetHTML=null;S.sheetRender&&S.sheetRender();render();setSettings({palette:curPal});return}
@@ -1341,6 +1561,7 @@ document.addEventListener("submit",async e=>{
   const f=e.target;
   if(f.id==="evform"){submitEvent(f);return}
   if(mapSubmit(f))return;
+  if(aiSubmit(f))return;
   if(f.id==="calconnect"){submitConnect();return}
   if(f.id==="addform"){const inp=$("#quick");const v=inp.value.trim();if(!v||!db)return;inp.value="";inp.blur();let area=null;const onAreas=false;if(onAreas){if(S.areaKey!==null&&S.areaKey!=="none")area=areas()[Number(S.areaKey)]||null;else if(S.pick)area=S.pick}openNew(v,area);return}
   if(f.dataset.form==="proj"){const inp=$("#np");const v=inp.value.trim();if(!v||!S.mapLine)return;inp.value="";await db.collection("projects").add({lineId:S.mapLine,title:v,goal:"",status:"todo",steps:[],note:"",order:Date.now(),created:Date.now()}).catch(fail);return}
@@ -1518,12 +1739,14 @@ async function connectDb(){
   db.collection("items").onSnapshot(s=>{S.items=new Map(s.docs.map(d=>[d.id,d.data()]));S.ready.i=true;render();maybeRoll()},err);
   db.doc("meta/settings").onSnapshot(s=>{S.settings=s.exists?s.data():null;if(S.settings&&S.settings.palette&&S.settings.palette!==curPal)applyPalette(S.settings.palette);S.ready.s=true;render();maybeRoll()},err);
   db.collection("lines").onSnapshot(s=>{S.lines=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
-  db.collection("map").onSnapshot(s=>{S.map=new Map(s.docs.map(d=>[d.id,d.data()]));S.ready.m=true;mSeed();render()},err);
   db.collection("ig_plans").onSnapshot(s=>{S.igPlans=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
   db.collection("ig_events").onSnapshot(s=>{S.igEvents=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
   db.doc("ig_settings/eventTypes").onSnapshot(s=>{S.igTypes=s.exists&&s.data().types||[];render()},err);
   db.collection("calorder").onSnapshot(s=>{S.calorder=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
   db.collection("quest").onSnapshot(s=>{S.quest=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
+  db.collection("ai_brief").onSnapshot(s=>{S.aiBrief=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
+  db.collection("ai_notes").onSnapshot(s=>{S.aiNotes=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
+  db.collection("ai_seen").onSnapshot(s=>{S.aiSeen=new Set(s.docs.map(d=>d.id));render()},err);
   db.collection("projects").onSnapshot(s=>{S.projects=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
 })();
 })();
