@@ -643,8 +643,9 @@ function rowHTML(it,showDate){
   return '<div class="row" draggable="true" data-drag="'+esc(it.id)+'">'+
     '<button class="check" type="button" data-act="done" data-id="'+esc(it.id)+'" aria-label="標記完成：'+esc(it.title)+'">'+checkSvg+'</button>'+
     '<button class="body" type="button" data-act="edit" data-id="'+esc(it.id)+'">'+(it.remind?bellSvg:'')+'<span class="title">'+esc(it.title)+'</span>'+(showDate&&it.date?'<span class="when">'+esc(shortDate(it.date))+'</span>':'')+'</button>'+
-    '<span class="grip" aria-hidden="true"><svg viewBox="0 0 12 18" width="12" height="18"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></span></div>';
+    GRIP+'</div>';
 }
+const GRIP='<span class="grip" aria-hidden="true"><svg viewBox="0 0 12 18" width="12" height="18"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></span>';
 function listHTML(items,bucket,emptyText,showDate){
   return '<div class="list"'+(bucket?' data-drop="'+bucket+'"':'')+'>'+(items.length?items.map(x=>rowHTML(x,showDate)).join(""):(emptyText?'<div class="empty">'+esc(emptyText)+'</div>':''))+'</div>';
 }
@@ -771,8 +772,9 @@ function homeHTML(){
   const td=todayList(),tm=bucketList("tomorrow"),wk=bucketList("week"),inbox=bucketList("inbox"),review=pendingReview();
   let h="";
   if(review.length)h+='<div class="banner"><span>昨天有 '+review.length+' 件沒做完</span><button type="button" data-act="review">處理</button></div>';
-  h+='<section aria-labelledby="h-today"><div class="sechead"><h2 id="h-today">今天</h2><span class="count">'+td.length+'</span></div>'+
-     questRowHTML()+listHTML(td,"today","今天還沒有事。")+'</section>';
+  const mix=todayMixed();
+  h+='<section aria-labelledby="h-today"><div class="sechead"><h2 id="h-today">今天</h2><span class="count">'+mix.length+'</span></div>'+
+     questRowHTML()+'<div class="list" data-drop="today">'+(mix.length?mix.map(x=>x.h()).join(""):'<div class="empty">今天還沒有事。</div>')+'</div></section>';
   h+='<section aria-labelledby="h-tm"><div class="sechead sub"><h2 id="h-tm">明天</h2><span class="count">'+tm.length+'</span></div>'+
      listHTML(tm,"tomorrow","明天的事，明天早上會自動變成今天。")+'</section>';
   h+='<section aria-labelledby="h-wk"><div class="sechead sub"><h2 id="h-wk">這週</h2><span class="count">'+wk.length+'</span></div>'+
@@ -810,7 +812,7 @@ function areasHTML(){
   if(none)h+='<button class="acard dim" type="button" data-act="goarea" data-k="none"><span class="an">還沒選領域</span><span class="ac">'+none+' 件</span></button>';
   return h+'</div>';
 }
-const APPVER="12/23-ai6";
+const APPVER="12/27-1";
 /* ---------- palettes (配色) ---------- */
 const PALETTES=[
  ["forest","森林夜",1,"#1F2925","#2A3631","#EEF3F0","#A7B5AD","#3A4842","#33403A","#5BD8A0","#2C4A3E","#0F1F18","#FF9F66"],
@@ -1004,10 +1006,17 @@ function igItems(){
 const igDay=d=>igItems().filter(x=>x.date===d);
 /* 今天＋沒做完的（最多兩週前） */
 function igToday(){const t=today(),from=addDays(t,-14);return igItems().filter(x=>x.date<=t&&x.date>=from)}
-function igRowHTML(x,showLate){
+function igRowHTML(x,showLate,drag){
   const late=showLate&&x.date<today();
-  return '<div class="row igrow" style="--igc:'+esc(x.c)+'"><button class="check" type="button" data-act="igdone" data-k="'+esc(x.k)+'" aria-label="完成：'+esc(x.tn+" "+x.title)+'">'+checkSvg+'</button>'+
-    '<button class="body" type="button" data-act="igopen" data-p="'+esc(x.planId)+'"><span class="igtag">'+esc(x.tn)+'</span><span class="title">'+esc(x.title)+'</span>'+(late?'<span class="when late">'+esc(shortDate(x.date))+' 沒做完</span>':'')+'</button></div>';
+  return '<div class="row igrow"'+(drag?' data-drag="ig:'+esc(x.k)+'"':'')+' style="--igc:'+esc(x.c)+'"><button class="check" type="button" data-act="igdone" data-k="'+esc(x.k)+'" aria-label="完成：'+esc(x.tn+" "+x.title)+'">'+checkSvg+'</button>'+
+    '<button class="body" type="button" data-act="igopen" data-p="'+esc(x.planId)+'"><span class="igtag">'+esc(x.tn)+'</span><span class="title">'+esc(x.title)+'</span>'+(late?'<span class="when late">'+esc(shortDate(x.date))+' 沒做完</span>':'')+'</button>'+(drag?GRIP:'')+'</div>';
+}
+/* 首頁「今天」：待辦和自媒體排程混在一起，依 order 排；自媒體的順序存在 meta/igorder */
+function todayMixed(){
+  const io=S.igOrder||{};
+  const a=todayList().map(x=>({o:x.order||0,h:()=>rowHTML(x,false)}));
+  const b=igToday().map(x=>({o:io[x.k]!=null?io[x.k]:-1,h:()=>igRowHTML(x,true,true)}));
+  return a.concat(b).sort((p,q)=>p.o-q.o);
 }
 async function igDone(k){
   const i=k.indexOf(":"),kind=k.slice(0,i),id=k.slice(i+1);
@@ -1669,8 +1678,13 @@ function endLP(cancel){
   if(lp.clone)lp.clone.remove();lp.row.classList.remove("lp-ghost");
   if(cancel!==true){
     const list=lp.row.parentElement;const bucket=list&&list.dataset.drop;const id=lp.row.dataset.drag;
-    if(bucket){const it=S.items.get(id);if(it&&effB(it)!==bucket)moveTo(id,bucket);
-      lpRows(list).map(r=>r.dataset.drag).forEach((rid,i)=>{const x=S.items.get(rid);const o=(i+1)*10;if(x&&x.order!==o)upd(rid,{order:o})})}
+    const isIg=id&&id.startsWith("ig:");
+    if(bucket&&!(isIg&&bucket!=="today")){const it=S.items.get(id);if(it&&effB(it)!==bucket)moveTo(id,bucket);
+      const io=Object.assign({},S.igOrder||{});let igCh=false;
+      lpRows(list).map(r=>r.dataset.drag).forEach((rid,i)=>{const o=(i+1)*10;
+        if(rid.startsWith("ig:")){const k=rid.slice(3);if(io[k]!==o){io[k]=o;igCh=true}return}
+        const x=S.items.get(rid);if(x&&x.order!==o)upd(rid,{order:o})});
+      if(igCh){S.igOrder=io;db.doc("meta/igorder").set({o:io}).catch(fail)}}
   }
   if(S.painted)S.painted.home=null;
   setTimeout(render,0);
@@ -1800,6 +1814,7 @@ async function connectDb(){
   db.doc("meta/settings").onSnapshot(s=>{S.settings=s.exists?s.data():null;if(S.settings&&S.settings.palette&&S.settings.palette!==curPal)applyPalette(S.settings.palette);S.ready.s=true;render();maybeRoll()},err);
   db.collection("lines").onSnapshot(s=>{S.lines=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
   db.collection("ig_plans").onSnapshot(s=>{S.igPlans=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
+  db.doc("meta/igorder").onSnapshot(s=>{S.igOrder=s.exists&&s.data().o||{};render()},err);
   db.collection("ig_events").onSnapshot(s=>{S.igEvents=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
   db.doc("ig_settings/eventTypes").onSnapshot(s=>{S.igTypes=s.exists&&s.data().types||[];render()},err);
   db.collection("calorder").onSnapshot(s=>{S.calorder=new Map(s.docs.map(d=>[d.id,d.data()]));render()},err);
